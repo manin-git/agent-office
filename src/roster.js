@@ -1,4 +1,5 @@
 import {TEAM} from './state.js';
+import {isDirector} from './activity-profiles.js';
 export const LIMIT=7;
 export const APPEARANCES=Object.freeze([
  {id:'graphite',name:'Graphite · чёрный стритвир',color:0x181b22,cap:0xffa133,skin:0xe7bb94,glasses:true,longHair:false,headwear:'cap'},
@@ -27,5 +28,6 @@ export function addBot(roster,key,look='graphite'){
 }
 export function resolveRoster(roster,catalog,available=true){
  const byKey=new Map(catalog.map(b=>[b.key,b]));
- return validateRoster(roster).map(x=>{const b=byKey.get(x.key),d=TEAM[x.slot],look=looks.get(x.look);return {...d,...look,id:d.id,appearance:look.id,identity:x.key,role:b?.name??'Бот недоступен · место '+(x.slot+1),status:available&&b?b.status:'unknown',model:b?.model||'',taskTitle:available?b?.taskTitle:undefined,bound:available&&!!b,stale:available&&!!b?.stale,server:b?.server||'',slot:x.slot};});
+ const saved=validateRoster(roster);const directors=saved.filter(x=>isDirector(byKey.get(x.key)?.name));const directorSlot=directors.length===1?directors[0].slot:0;
+ return saved.map(x=>{const b=byKey.get(x.key),physical=x.slot===directorSlot?0:x.slot===0?directorSlot:x.slot,d=TEAM[physical],look=looks.get(x.look);return {...d,...look,id:d.id,appearance:look.id,identity:x.key,role:b?.name??'Бот недоступен · место '+(x.slot+1),status:available&&b?b.status:'unknown',model:b?.model||'',taskTitle:available?b?.taskTitle:undefined,bound:available&&!!b,stale:available&&!!b?.stale,server:b?.server||'',slot:x.slot};});
 }
