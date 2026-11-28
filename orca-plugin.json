@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "agent-office",
+  "name": "Manin Studio Agent Office",
+  "version": "0.5.0",
+  "description": "Independent interactive 3D office for Manin Studio agents.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "office",
+        "title": "Agent Office",
+        "icon": "bot",
+        "entry": "dist/index.html"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ]
+}
