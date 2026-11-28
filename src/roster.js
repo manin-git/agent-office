@@ -27,5 +27,5 @@ export function addBot(roster,key,look='graphite'){
 }
 export function resolveRoster(roster,catalog,available=true){
  const byKey=new Map(catalog.map(b=>[b.key,b]));
- return validateRoster(roster).map(x=>{const b=byKey.get(x.key),d=TEAM[x.slot],look=looks.get(x.look);return {...d,...look,id:d.id,appearance:look.id,identity:x.key,role:b?.name??'Бот недоступен · место '+(x.slot+1),status:available&&b?b.status:'unknown',model:b?.model||'',taskTitle:available?b?.taskTitle:undefined,bound:available&&!!b,server:b?.server||'',slot:x.slot};});
+ return validateRoster(roster).map(x=>{const b=byKey.get(x.key),d=TEAM[x.slot],look=looks.get(x.look);return {...d,...look,id:d.id,appearance:look.id,identity:x.key,role:b?.name??'Бот недоступен · место '+(x.slot+1),status:available&&b?b.status:'unknown',model:b?.model||'',taskTitle:available?b?.taskTitle:undefined,bound:available&&!!b,stale:available&&!!b?.stale,server:b?.server||'',slot:x.slot};});
 }
