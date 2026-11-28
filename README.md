@@ -1,6 +1,6 @@
 # Manin Studio Agent Office
 
-Open-source interactive 3D office for Orca. Version 0.6.0.
+Open-source interactive 3D office for Orca. Version 0.7.0.
 
 ## Open source & license
 
@@ -48,3 +48,8 @@ After the first successful publish, install using `manin-git/agent-office@releas
 
 ## v0.6.0 — Live office & autonomous leisure
 Automatically binds unique named role titles, otherwise displays a stable generic terminal slot with the actual agent kind (not an asserted role). Manual overrides remain available for the current workspace. Real status updates use documented host events plus 1.5-second polling; a workspace terminal update no longer automatically discards bindings. Task and terminal titles are optional session-only display; no prompts are persisted or transmitted. The sidebar reports host availability and terminal count. Idle agents rotate among coffee, games, standing conversations and reachable roaming points; incoming work interrupts leisure and returns the avatar to its desk. Social gestures are purely visual, never real agent messages. Unknown/unbound agents remain at their desks. The documented sandboxed panel API still covers the focused workspace only, and the seven existing avatars represent at most seven terminal agents. No worker, shell access, write capability or external service added. Live host verification remains required.
+
+## v0.7.0 — Select your own bots and characters
+The live office starts empty. Select up to seven existing Orca bots in the catalog, assign one of eight original 3D appearance presets, change the look at any time, or remove a bot from the office without deleting it in Orca. Duplicate bot IDs and seat assignments are rejected. The plugin's private storage holds only host-qualified bot keys, seat numbers and appearance preset IDs, not task text. No automatic staffing or fixed job titles are used by the live panel. The original TEAM array is retained solely for geometry and legacy unit tests.
+
+**Permission change:** the catalog is not exposed by the sandboxed panel Host API. This version adds an explicitly approved trusted worker, executing only fixed read-only Orca CLI commands (`bot list --json` and `worktree ps --since 24h --json`), without a shell, with bounded output, a timeout and restricted executable resolution. It refuses root on Unix. The panel requests the worker via plugin.request and stores its own settings via storage:own. A trusted worker is not an OS sandbox and runs with the plugin host account's privileges; review the new permission before enabling. No bot creation, task dispatch, messages, shell input, or third-party network integration is implemented. The worker must reach the intended Orca host's CLI. It does not install a CLI or alter server settings. Bot status is derived only from observed unambiguous local worktree agents; paired bots and absent/unconfirmed statuses remain unknown. Host-specific runtime and installation tests are still required.
