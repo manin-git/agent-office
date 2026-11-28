@@ -1,6 +1,6 @@
 # Manin Studio Agent Office
 
-Private 3D office prototype for Orca. Version 0.2.0.
+Private 3D office prototype for Orca. Version 0.3.0.
 
 ## Preview
 Node.js 22.12+.
@@ -23,3 +23,6 @@ The scene currently uses demo data by default. Dashboard textures and the animat
 
 ## Development
 The scene uses Three.js with local bundled dependencies. No Bot World code or assets are included. Project code is private and proprietary; dependencies have their own licenses.
+
+## Lounge / v0.3.0
+A new room contains a gaming couch (two reserved seats), two coffee sofas (four seats), an espresso machine, console-inspired hardware and an occupancy-controlled TV with original GTA VI-inspired typography. Only idle agents enter the lounge; waiting/unknown/error statuses stay at or return to their workstations. Routes use fixed waypoints, not full collision avoidance. The TV switches on after an agent arrives at a gaming seat and off when the last leaves. In demo mode select an agent and use the demo button to simulate idle/working transitions. No actual Orca tasks are started. Use the Lounge camera shortcut to inspect the room. Browser rendering and installed-host integration still require verification.
