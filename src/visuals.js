@@ -22,7 +22,7 @@ export function furnish(p){
  soft(p,-6.325,2.18,-4.5,1.55,.055,.065,steel,.01);
  partition(p,7.45,-5.55,3.3);partition(p,5.75,-7.1,3.0,Math.PI/2);
  sign(p,-6.4,3.1,-12.63,4.9,.42,['DIRECTOR OFFICE','01 / MANAGEMENT']);
- sign(p,7.5,3.15,-8.63,3.4,.55,['SERVER LAB','07 / INFRASTRUCTURE']);
+ sign(p,7.5,3.15,-12.63,3.4,.55,['SERVER LAB','07 / INFRASTRUCTURE']);
  // A central illuminated aisle with two subtly raised architectural islands.
  for(const x of [-3,3]){soft(p,x,.065,.65,.075,.025,8.0,amber,.008);}
  for(const x of [-8.8,8.8]){soft(p,x,.075,.65,.07,.04,8.2,cyan,.01);}
