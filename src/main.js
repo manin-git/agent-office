@@ -13,12 +13,12 @@ function render(){
   const dot=document.createElement('i');dot.className='swatch';b.append(avatar,name,dot);b.onclick=()=>select(a.id);el('roster').append(b);
  }
  const a=agents.find(x=>x.id===selected);el('detail').replaceChildren();
- if(a){const h=document.createElement('h3');h.textContent=a.role;const p=document.createElement('p');p.textContent=STATUS[a.status]+' · '+(el('connection').textContent.startsWith('DEMO')?'демонстрация':'режим чтения');el('detail').append(h,p);}
+ if(a){const h=document.createElement('h3');h.textContent=a.role;const p=document.createElement('p');p.textContent=STATUS[a.status]+' · '+(el('connection').textContent.startsWith('DEMO')?'демонстрация':'режим чтения');const act=document.createElement('p');act.id='agent-activity';act.className='agent-activity';act.textContent='В офисе: '+(office?.activity(a.id)??'За рабочим столом');el('detail').append(h,p,act);}
  el('demo-toggle').disabled=mode!=='demo';el('demo-toggle').textContent=a?.status==='idle'?'Демо: вернуть к работе':'Демо: отправить отдыхать';
  office?.setAgents(agents,selected);
 }
 function select(id){selected=id;render();}
-try{office=new Office(el('viewport'),el('labels'),select);}catch(e){el('host-note').textContent='WebGL недоступен: '+(e instanceof Error?e.message:'ошибка');}
+try{office=new Office(el('viewport'),el('labels'),select,()=>{const target=el('agent-activity');if(target&&office)target.textContent='В офисе: '+office.activity(selected);});}catch(e){el('host-note').textContent='WebGL недоступен: '+(e instanceof Error?e.message:'ошибка');}
 render();
 let pending=false;
 async function refresh(){
