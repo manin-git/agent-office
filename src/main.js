@@ -3,7 +3,7 @@ import {Office} from './office.js';
 import {demoAgents,STATUS,STATUS_COLOR} from './state.js';
 import {readHost} from './orca.js';
 const el=id=>document.getElementById(id);
-let agents=demoAgents(),selected='director',office;
+let agents=demoAgents(),selected='director',office,mode='demo';
 function render(){
  el('roster').replaceChildren();
  for(const a of agents){
@@ -14,6 +14,7 @@ function render(){
  }
  const a=agents.find(x=>x.id===selected);el('detail').replaceChildren();
  if(a){const h=document.createElement('h3');h.textContent=a.role;const p=document.createElement('p');p.textContent=STATUS[a.status]+' · '+(el('connection').textContent.startsWith('DEMO')?'демонстрация':'режим чтения');el('detail').append(h,p);}
+ el('demo-toggle').disabled=mode!=='demo';el('demo-toggle').textContent=a?.status==='idle'?'Демо: вернуть к работе':'Демо: отправить отдыхать';
  office?.setAgents(agents,selected);
 }
 function select(id){selected=id;render();}
@@ -22,8 +23,8 @@ render();
 let pending=false;
 async function refresh(){
  if(pending)return;pending=true;
- try{const r=await readHost();agents=r.agents;el('connection').textContent=r.mode==='host'?'ORCA · workspace':'OFFLINE · нет данных';el('host-note').textContent=r.note;render();}
+ try{const r=await readHost();mode=r.mode;agents=r.agents;el('connection').textContent=r.mode==='host'?'ORCA · workspace':'OFFLINE · нет данных';el('host-note').textContent=r.note;render();}
  finally{pending=false;}
 }
-el('refresh').onclick=refresh;el('reset').onclick=()=>office?.reset();el('top').onclick=()=>office?.top();el('night').onclick=()=>office?.toggleLight();el('pause').onclick=()=>{const p=office?.togglePause();el('pause').textContent=p?'Продолжить':'Пауза';};
+el('demo-toggle').onclick=()=>{if(mode!=='demo')return;agents=agents.map(a=>a.id===selected?{...a,status:a.status==='idle'?'working':'idle'}:a);render();};el('lounge').onclick=()=>office?.focusLounge();el('refresh').onclick=refresh;el('reset').onclick=()=>office?.reset();el('top').onclick=()=>office?.top();el('night').onclick=()=>office?.toggleLight();el('pause').onclick=()=>{const p=office?.togglePause();el('pause').textContent=p?'Продолжить':'Пауза';};
 if(globalThis.orca?.host)refresh();
