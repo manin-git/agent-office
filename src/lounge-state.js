@@ -1,3 +1,4 @@
+import {OBSTACLES,routeBetween} from './navigation.js';
 // Deterministic, read-only visualization state. No tasks or meetings are triggered.
 export const LOUNGE_SEATS=Object.freeze([
  {id:'game-1',kind:'game',x:-6.4,z:14.6},
@@ -7,13 +8,11 @@ export const LOUNGE_SEATS=Object.freeze([
  {id:'coffee-3',kind:'coffee',x:6.1,z:14.6},
  {id:'coffee-4',kind:'coffee',x:7.4,z:14.6}
 ].map(Object.freeze));
+const routeCache=new Map();
 export function routeFor(agent,seat){
- const [x,z]=agent.seat;const home=[x,z+1.08];
- const aisle=x<0?-3.1:x>0?8:3;
- const edge=x<0?-8:8;
- // Exit the chair sideways, use the cross-aisle and outer walkway.
- const entry=seat.kind==='game'?-2.55:.55;
- return [home,[aisle,home[1]],[aisle,5.25],[edge,5.25],[edge,9.25],[entry,9.25],[entry,13.4],[seat.x,13.4],[seat.x,seat.z]];
+ const key=JSON.stringify([agent.id,agent.seat,seat.id,seat.x,seat.z,seat.kind]);
+ if(!routeCache.has(key))routeCache.set(key,routeBetween(agent,seat,OBSTACLES));
+ const path=routeCache.get(key);return path?path.map(p=>[...p]):null;
 }
 export function lengthOf(path){return path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0);}
 export function pointAt(path,d){
@@ -43,7 +42,7 @@ export class LoungeState{
    const taken=new Set([...this.moves.values()].map(m=>m.seat.id));
    const seat=LOUNGE_SEATS.find(s=>!taken.has(s.id));
    if(!seat)continue;
-   const path=routeFor(a,seat);this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0});
+   const path=routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0});
   }
   const states=new Map();
   for(const a of agents){
@@ -52,9 +51,23 @@ export class LoungeState{
    const p=pointAt(m.path,m.distance);
    const seated=a.status==='idle'&&m.distance>=m.total-1e-5;
    const walking=!seated&&m.distance>0;
-   states.set(a.id,{...p,angle:seated?0:p.angle+(a.status==='idle'?0:Math.PI),activity:seated?m.seat.kind:walking?'walking':'desk',walking});
+   states.set(a.id,{...p,angle:seated?0:p.angle+(a.status==='idle'?0:Math.PI),activity:seated?m.seat.kind:walking?'walking':'desk',walking,returning:walking&&a.status!=='idle',seatId:seated?m.seat.id:null});
   }
   return states;
  }
 }
 export function gamingActive(states){return [...states.values()].some(p=>p.activity==='game');}
+
+export function socialPairs(states){
+ const entries=[...states.entries()];const groups=[['game-1','game-2'],['coffee-1','coffee-2'],['coffee-3','coffee-4']];
+ return groups.flatMap(([a,b])=>{
+  const first=entries.find(([,s])=>s.seatId===a),second=entries.find(([,s])=>s.seatId===b);
+  return first&&second?[{a:first[0],b:second[0],kind:first[1].activity}]:[];
+ });
+}
+export function activityText(state){
+ if(state?.activity==='game')return 'Играет в GTA VI';
+ if(state?.activity==='coffee')return 'Пьёт кофе';
+ if(state?.walking)return state.returning?'Возвращается к работе':'Идёт в лаундж';
+ return 'За рабочим столом';
+}
