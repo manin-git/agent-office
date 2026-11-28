@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TEAM,mapAgents,normalizeStatus,demoAgents} from '../src/state.js';
+import {readHost} from '../src/orca.js';
+test('seven unique roles',()=>assert.equal(new Set(TEAM.map(x=>x.id)).size,7));
+test('unknown and unbound never become working',()=>{assert.equal(normalizeStatus('invented'),'unknown');assert.ok(mapAgents([{id:'director',status:'running'}]).every(x=>x.status==='unknown'));});
+test('explicit matching only',()=>{assert.equal(mapAgents([{id:'abc',status:'running'}],{director:'abc'})[0].status,'working');assert.equal(mapAgents([{id:'abc',status:'running'},{id:'abc',status:'idle'}],{director:'abc'})[0].status,'unknown');});
+test('demo separate',()=>assert.equal(demoAgents()[0].status,'working'));
+test('host absent',async()=>assert.equal((await readHost(null)).mode,'unavailable'));
+test('host access only reads workspace',async()=>{const calls=[];const r=await readHost({has:()=>true,call:async(...a)=>{calls.push(a);return {};}});assert.deepEqual(calls,[['workspace.readContext',{}]]);assert.ok(r.agents.every(x=>x.status==='unknown'));});
