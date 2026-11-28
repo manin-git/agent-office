@@ -3,7 +3,7 @@ import {realpath,stat} from 'node:fs/promises';
 import {join,isAbsolute,delimiter,dirname,basename} from 'node:path';
 import {catalogFrom} from './catalog.mjs';
 import {decodeResponse,diagnostic} from './response.mjs';
-let pending=null;
+const pending=new Map();
 const platform=process.platform;
 async function trustedCandidates(){
  if(process.getuid?.()===0)throw Object.assign(Error('root'),{code:'root_refused'});
@@ -54,7 +54,7 @@ export default function activate(orca){
  orca.panels.handle('office.catalog',async(input)=>{
   const environment=typeof input?.environment==='string'?input.environment.trim():'';
   if(environment.length>120||/[\p{Cc}]/u.test(environment)||environment.startsWith('-'))return {ok:false,bots:[],note:'Недопустимое имя среды'};
-  try{if(!pending)pending=read(environment).finally(()=>{pending=null;});const {roster,ps,statusError,remoteSnapshots}=await pending;const bots=catalogFrom(roster,ps,input?.showTasks===true,remoteSnapshots);return {ok:true,bots,statusAvailable:!!ps,statusError,platform,workspaceCount:ps?.worktrees?.length??0,matchedCount:bots.filter(b=>b.source==='workspace_status').length,knownCount:bots.filter(b=>b.status!=='unknown').length};}
+  try{if(!pending.has(environment))pending.set(environment,read(environment).finally(()=>pending.delete(environment)));const {roster,ps,statusError,remoteSnapshots}=await pending.get(environment);const bots=catalogFrom(roster,ps,input?.showTasks===true,remoteSnapshots);return {ok:true,bots,statusAvailable:!!ps||Object.values(remoteSnapshots).some(s=>!!s.ps),statusError,platform,workspaceCount:(ps?.worktrees?.length??0)+Object.values(remoteSnapshots).reduce((n,s)=>n+(s.ps?.worktrees?.length??0),0),matchedCount:bots.filter(b=>b.source==='workspace_status').length,knownCount:bots.filter(b=>b.status!=='unknown').length};}
   catch(e){return {ok:false,bots:[],note:'Каталог Orca недоступен · '+diagnostic(e)+' · '+platform,code:diagnostic(e),platform};}
  });
 }
