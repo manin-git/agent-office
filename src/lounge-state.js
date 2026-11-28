@@ -1,4 +1,4 @@
-import {OBSTACLES,routeBetween} from './navigation.js';
+import {OBSTACLES,routeBetween,findPath,segmentClear} from './navigation.js';
 // Deterministic, read-only visualization state. No tasks or meetings are triggered.
 export const LOUNGE_SEATS=Object.freeze([
  {id:'game-1',kind:'game',x:-6.4,z:14.6},
@@ -8,10 +8,20 @@ export const LOUNGE_SEATS=Object.freeze([
  {id:'coffee-3',kind:'coffee',x:6.1,z:14.6},
  {id:'coffee-4',kind:'coffee',x:7.4,z:14.6}
 ].map(Object.freeze));
+// Standing social / roaming points in clear corridors. Reserve each point exclusively.
+export const ROAM_SPOTS=Object.freeze([
+ {id:'chat-1',kind:'chat',x:-2.8,z:10.8},
+ {id:'chat-2',kind:'chat',x:-1.65,z:10.8},
+ {id:'walk-1',kind:'walk',x:2.1,z:8.85},
+ {id:'walk-2',kind:'walk',x:-2.8,z:8.9},
+ {id:'walk-3',kind:'walk',x:8.9,z:12.1}
+].map(Object.freeze));
 const routeCache=new Map();
+function standingRoute(agent,spot){const [x,z]=agent.seat,home=[x,z+1.08];for(const direction of [1,-1]){const portal=[x+direction*1.05,z+1.10];if(!segmentClear(home,portal,OBSTACLES,.29,['chair:'+agent.id]))continue;const path=findPath(portal,[spot.x,spot.z],OBSTACLES);if(path)return [home,...path];}return null;}
+
 export function routeFor(agent,seat){
  const key=JSON.stringify([agent.id,agent.seat,seat.id,seat.x,seat.z,seat.kind]);
- if(!routeCache.has(key))routeCache.set(key,routeBetween(agent,seat,OBSTACLES));
+ if(!routeCache.has(key))routeCache.set(key,['chat','walk'].includes(seat.kind)?standingRoute(agent,seat):routeBetween(agent,seat,OBSTACLES));
  const path=routeCache.get(key);return path?path.map(p=>[...p]):null;
 }
 export function lengthOf(path){return path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0);}
@@ -27,31 +37,41 @@ export function pointAt(path,d){
  const [x,z]=path.at(-1);return {x,z,angle};
 }
 export class LoungeState{
- constructor(){this.moves=new Map();}
+ constructor({random=Math.random,autonomous=false}={}){this.moves=new Map();this.history=new Map();this.random=random;this.autonomous=autonomous;this.time=0;}
  update(agents,dt){
-  const safeDt=Math.min(.1,Math.max(0,Number.isFinite(dt)?dt:0));
+  const safeDt=Math.min(.1,Math.max(0,Number.isFinite(dt)?dt:0));this.time+=safeDt;
   const byId=new Map(agents.map(a=>[a.id,a]));
   for(const [id,m] of this.moves){
-   if(!byId.has(id)){this.moves.delete(id);continue;}
+   if(!byId.has(id)){this.moves.delete(id);this.history.delete(id);continue;}
    const idle=byId.get(id).status==='idle';
-   m.distance=Math.max(0,Math.min(m.total,m.distance+(idle?1:-1)*safeDt*2.5));
-   if(!idle&&m.distance===0)this.moves.delete(id);
+   if(!idle)m.returning=true;
+   if(idle&&this.autonomous&&!m.returning&&m.distance>=m.total){m.dwell-=safeDt;if(m.dwell<=0)m.returning=true;}
+   if(!idle)m.returning=true;
+   const returning=!!m.returning;
+   m.distance=Math.max(0,Math.min(m.total,m.distance+(returning?-1:1)*safeDt*(returning&&!idle?4.1:2.5)));
+   if(returning&&m.distance===0){this.moves.delete(id);this.history.set(id,{last:m.seat.id,ready:this.time+(idle?1+this.random()*2:0)});}
   }
   for(const a of agents){
    if(a.status!=='idle'||this.moves.has(a.id))continue;
+   const previous=this.history.get(a.id);if(previous&&previous.ready>this.time)continue;
    const taken=new Set([...this.moves.values()].map(m=>m.seat.id));
-   const seat=LOUNGE_SEATS.find(s=>!taken.has(s.id));
-   if(!seat)continue;
-   const path=routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0});
+   let options=LOUNGE_SEATS.filter(s=>!taken.has(s.id));
+   if(this.autonomous){
+    options=[...options,...ROAM_SPOTS.filter(s=>!taken.has(s.id))];
+    const mates={'game-1':'game-2','game-2':'game-1','coffee-1':'coffee-2','coffee-2':'coffee-1','coffee-3':'coffee-4','coffee-4':'coffee-3','chat-1':'chat-2','chat-2':'chat-1'};
+    options=options.map(s=>({s,score:this.random()+(taken.has(mates[s.id])?.9:0)-(previous?.last===s.id?2:0)})).sort((a,b)=>b.score-a.score).map(x=>x.s);
+   }
+   for(const seat of options){const path=routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0,dwell:seat.kind==='walk'?2+this.random()*4:8+this.random()*15,returning:false});break;}
   }
   const states=new Map();
   for(const a of agents){
    const m=this.moves.get(a.id);
-   if(!m){states.set(a.id,{x:a.seat[0],z:a.seat[1]+1.08,angle:0,activity:'desk',walking:false});continue;}
+   if(!m){states.set(a.id,{x:a.seat[0],z:a.seat[1]+1.08,angle:0,activity:'desk',walking:false,standing:false});continue;}
    const p=pointAt(m.path,m.distance);
-   const seated=a.status==='idle'&&m.distance>=m.total-1e-5;
-   const walking=!seated&&m.distance>0;
-   states.set(a.id,{...p,angle:seated?0:p.angle+(a.status==='idle'?0:Math.PI),activity:seated?m.seat.kind:walking?'walking':'desk',walking,returning:walking&&a.status!=='idle',seatId:seated?m.seat.id:null});
+   const arrived=!m.returning&&a.status==='idle'&&m.distance>=m.total-1e-5;
+   const walking=!arrived&&m.distance>0;
+   const standing=arrived&&['chat','walk'].includes(m.seat.kind);
+   states.set(a.id,{...p,angle:arrived?(m.seat.id==='chat-1'?-Math.PI/2:m.seat.id==='chat-2'?Math.PI/2:0):p.angle+(m.returning?Math.PI:0),activity:arrived?m.seat.kind:walking?'walking':'desk',walking,standing,returning:walking&&m.returning,seatId:arrived?m.seat.id:null});
   }
   return states;
  }
@@ -59,15 +79,17 @@ export class LoungeState{
 export function gamingActive(states){return [...states.values()].some(p=>p.activity==='game');}
 
 export function socialPairs(states){
- const entries=[...states.entries()];const groups=[['game-1','game-2'],['coffee-1','coffee-2'],['coffee-3','coffee-4']];
+ const entries=[...states.entries()];const groups=[['game-1','game-2'],['coffee-1','coffee-2'],['coffee-3','coffee-4'],['chat-1','chat-2']];
  return groups.flatMap(([a,b])=>{
   const first=entries.find(([,s])=>s.seatId===a),second=entries.find(([,s])=>s.seatId===b);
   return first&&second?[{a:first[0],b:second[0],kind:first[1].activity}]:[];
  });
 }
 export function activityText(state){
+ if(state?.activity==='chat')return 'Общается (анимация)';
+ if(state?.activity==='walk')return 'Осматривает офис';
  if(state?.activity==='game')return 'Играет в GTA VI';
  if(state?.activity==='coffee')return 'Пьёт кофе';
- if(state?.walking)return state.returning?'Возвращается к работе':'Идёт в лаундж';
+ if(state?.walking)return state.returning?'Возвращается к столу':'Прогуливается по офису';
  return 'За рабочим столом';
 }
