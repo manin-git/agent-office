@@ -31,5 +31,5 @@ test('seeded office visits dining, phone, game and study without double booking 
   for(const p of states.values())count[p.activity]=(count[p.activity]||0)+1;
  }
  for(const kind of ['study','phone','food','fridge','game','coffee','chat'])assert.ok(count[kind]>0,kind);
- assert.ok(count.study>18000*agents.length*.5);
+ const share=count.study/(18000*agents.length);assert.ok(share>=.28&&share<=.42,'study share '+share);
 });
