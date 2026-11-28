@@ -9,4 +9,4 @@
 
 .office-roster-controls details{font-size:11px;color:#a8b6c5}.office-roster-controls details input{display:block;width:100%;box-sizing:border-box;background:#242d38;color:#f4e9df;border:1px solid #ffffff26;border-radius:6px;padding:7px;margin:6px 0}.office-roster-controls details button{width:100%}
 
-.pill[data-phase=online]{color:#86d9ae;border-color:#38634d}.pill[data-phase=reconnecting]{color:#f5d77f;border-color:#786133}.pill[data-phase=stale]{color:#ffc083;border-color:#805e39}.pill[data-phase=offline]{color:#ff9696;border-color:#743d45}.tag.status-stale::after{content:' · кеш';font-size:8px;color:#ffc083}.connection-diagnostics{font-size:10px;line-height:1.65;overflow-wrap:anywhere;color:#a8b6c5}
+.pill[data-phase=online]{color:#86d9ae;border-color:#38634d}.pill[data-phase=reconnecting]{color:#f5d77f;border-color:#786133}.pill[data-phase=stale]{color:#ffc083;border-color:#805e39}.pill[data-phase=offline]{color:#ff9696;border-color:#743d45}.connection-diagnostics{font-size:10px;line-height:1.65;overflow-wrap:anywhere;color:#a8b6c5}
