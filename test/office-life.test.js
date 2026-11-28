@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TEAM} from '../src/state.js';
+import {TEAM,DIRECTOR_GLASS,FRIDGE_POSITION,FRIDGE_ACCESS} from '../src/state.js';
 import {studyTopics} from '../src/activity-profiles.js';
-import {FOOD_SEATS,FRIDGE_SPOT,mealRoute,LoungeState} from '../src/lounge-state.js';
+import {FOOD_SEATS,FRIDGE_SPOT,ROAM_SPOTS,LOUNGE_SEATS,routeFor,mealRoute,LoungeState} from '../src/lounge-state.js';
 import {OBSTACLES,segmentClear} from '../src/navigation.js';
 import {addBot,resolveRoster} from '../src/roster.js';
 test('all 28 meal routes visit the fridge and avoid furniture outside seat access',()=>{
@@ -32,4 +32,13 @@ test('seeded office visits dining, phone, game and study without double booking 
  }
  for(const kind of ['study','phone','food','fridge','game','coffee','chat'])assert.ok(count[kind]>0,kind);
  const share=count.study/(18000*agents.length);assert.ok(share>=.28&&share<=.42,'study share '+share);
+});
+
+test('director desk is enclosed on four sides with a usable doorway and all routes remain accessible',()=>{
+ const [x,z]=TEAM[0].seat;assert.ok(x-1.75>-9.4&&x+1.75<-3.65&&z-.725>-12&&z+1.6<-4.5);
+ assert.equal(DIRECTOR_GLASS.length,5);assert.equal(FRIDGE_POSITION[1],10.1);assert.deepEqual([FRIDGE_SPOT.x,FRIDGE_SPOT.z],FRIDGE_ACCESS);
+ for(const a of TEAM)for(const seat of [...LOUNGE_SEATS,...ROAM_SPOTS]){
+  const path=routeFor(a,seat);assert.ok(path,a.id+' '+seat.id);
+  for(let i=2;i<path.length-(LOUNGE_SEATS.includes(seat)?1:0);i++)assert.ok(segmentClear(path[i-1],path[i],OBSTACLES));
+ }
 });
