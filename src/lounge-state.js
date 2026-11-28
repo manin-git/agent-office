@@ -71,7 +71,7 @@ export class LoungeState{
    const arrived=!m.returning&&a.status==='idle'&&m.distance>=m.total-1e-5;
    const walking=!arrived&&m.distance>0;
    const standing=arrived&&['chat','walk'].includes(m.seat.kind);
-   states.set(a.id,{...p,angle:arrived?(m.seat.id==='chat-1'?-Math.PI/2:m.seat.id==='chat-2'?Math.PI/2:0):p.angle+(m.returning?Math.PI:0),activity:arrived?m.seat.kind:walking?'walking':'desk',walking,standing,returning:walking&&m.returning,seatId:arrived?m.seat.id:null});
+   states.set(a.id,{...p,angle:arrived?(m.seat.id==='chat-1'?-Math.PI/2:m.seat.id==='chat-2'?Math.PI/2:0):p.angle+(m.returning?Math.PI:0),activity:arrived?m.seat.kind:walking?'walking':'desk',walking,standing,returning:walking&&m.returning,workReturn:walking&&m.returning&&a.status!=='idle',seatId:arrived?m.seat.id:null});
   }
   return states;
  }
@@ -90,6 +90,6 @@ export function activityText(state){
  if(state?.activity==='walk')return 'Осматривает офис';
  if(state?.activity==='game')return 'Играет в GTA VI';
  if(state?.activity==='coffee')return 'Пьёт кофе';
- if(state?.walking)return state.returning?'Возвращается к столу':'Прогуливается по офису';
+ if(state?.walking)return state.returning?(state.workReturn===false?'Возвращается к столу':'Возвращается к работе'):'Прогуливается по офису';
  return 'За рабочим столом';
 }
