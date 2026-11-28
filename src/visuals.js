@@ -62,7 +62,7 @@ export function streetCharacter(parent,a){
  ball(head,0,-.065,-.27,.045,skin,[.75,1,.75]);soft(head,0,-.135,-.265,.105,.019,.018,hair,.008);
  if(['director','audit','automation'].includes(a.id)){for(const s of [-1,1]){const frame=soft(head,s*.115,-.018,-.285,.16,.105,.022,steel,.013);frame.material=steel;ball(head,s*.115,-.018,-.30,.035,black,[1,1,.4]);}soft(head,0,-.018,-.294,.075,.023,.02,steel,.008);}
  if(a.id==='content'||a.id==='design'){for(const s of [-1,1])soft(head,s*.235,-.12,.105,.13,.43,.19,hair,.06);}
- const headphones=new T.Mesh(new T.TorusGeometry(.215,.035,8,24,Math.PI),steel);headphones.rotation.x=Math.PI/2;headphones.position.set(0,-.27,.03);g.add(headphones);for(const s of [-1,1])soft(g,s*.23,1.22,.015,.10,.18,.15,black,.04);
+ const headphones=new T.Mesh(new T.TorusGeometry(.215,.035,8,24,Math.PI),steel);headphones.rotation.x=Math.PI/2;headphones.rotation.z=Math.PI;headphones.position.set(0,1.29,.02);g.add(headphones);for(const s of [-1,1])soft(g,s*.23,1.22,.015,.10,.18,.15,black,.04);
  for(const s of [-1,1]){soft(g,s*.17,.71,-.22,.24,.22,.48,pants,.06);soft(g,s*.17,.42,-.40,.23,.42,.24,pants,.05);soft(g,s*.17,.17,-.48,.28,.17,.43,shoe,.06);soft(g,s*.17,.09,-.48,.28,.045,.43,black,.02);}
  const arms=[];for(const s of [-1,1]){const arm=new T.Group();arm.position.set(s*.335,1.21,0);g.add(arm);soft(arm,0,-.17,0,.21,.36,.23,cloth,.065);soft(arm,0,-.32,-.15,.19,.19,.30,cloth,.05);ball(arm,0,-.32,-.33,.105,skin,[.86,.72,1]);arms.push(arm);}
  const indicator=new T.Mesh(new T.RingGeometry(.49,.55,40),new T.MeshBasicMaterial({color:0x65d6a1,transparent:true,opacity:.8,side:T.DoubleSide}));indicator.rotation.x=-Math.PI/2;indicator.position.y=.075;g.add(indicator);
