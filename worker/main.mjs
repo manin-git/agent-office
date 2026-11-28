@@ -30,20 +30,30 @@ function run(cli,kind,environment=''){
  if(environment)env.ORCA_ENVIRONMENT=environment;
  env.PATH=platform==='win32'?[dirname(cli.real),join(process.env.SystemRoot||'C:\\Windows','System32')].join(delimiter):[dirname(cli.real),'/usr/bin','/bin','/usr/local/bin'].join(delimiter);
  env.GIT_TERMINAL_PROMPT='0';
- return new Promise((resolve,reject)=>execFile(cli.path,args,{shell:false,windowsHide:true,timeout:7500,maxBuffer:4*1024*1024,env},(error,stdout)=>{try{resolve(decodeResponse(stdout,error,kind));}catch(e){reject(e);}}));
+ return new Promise((resolve,reject)=>execFile(cli.path,args,{shell:false,windowsHide:true,timeout:15000,maxBuffer:4*1024*1024,env},(error,stdout)=>{try{resolve(decodeResponse(stdout,error,kind));}catch(e){reject(e);}}));
 }
 let lastGood=null;
-async function read(environment){
+const rosterCache=new Map();
+const CATALOG_TTL=60000;
+async function readRoster(cli,environment,force=false){
+ const key=JSON.stringify([cli.real,environment]);const old=rosterCache.get(key);
+ if(!force&&old&&Date.now()-old.at<CATALOG_TTL)return old.value;
+ const raw=await run(cli,'catalog',environment);
+ const value={bots:raw.bots.slice(0,1000).map(b=>({id:b?.id,name:b?.name,agent:b?.agent,paused:b?.paused===true,...(b?.server?.on?{server:{on:b.server.on}}:{})}))};
+ rosterCache.delete(key);rosterCache.set(key,{at:Date.now(),value});while(rosterCache.size>8)rosterCache.delete(rosterCache.keys().next().value);
+ return value;
+}
+async function read(environment,force=false){
  const candidates=await trustedCandidates();if(lastGood)candidates.sort((a,b)=>Number(b.real===lastGood)-Number(a.real===lastGood));
  let failure;for(const cli of candidates.slice(0,2)){try{
-  const [roster,status]=await Promise.allSettled([run(cli,'catalog',environment),run(cli,'status',environment)]);
+  const [roster,status]=await Promise.allSettled([readRoster(cli,environment,force),run(cli,'status',environment)]);
   if(roster.status!=='fulfilled')throw roster.reason;
   lastGood=cli.real;
   const remoteSnapshots=Object.create(null);
   // Explicitly resolve each paired server through its own authenticated CLI scope.
   const servers=[...new Set(roster.value.bots.map(b=>b?.server?.on).filter(v=>typeof v==='string'&&v.length>0&&v.length<=120&&!v.startsWith('-')&&!/[\p{Cc}]/u.test(v)))].slice(0,3);
   await Promise.all(servers.map(async server=>{try{
-   const [rr,rp]=await Promise.all([run(cli,'catalog',server),run(cli,'status',server)]);
+   const [rr,rp]=await Promise.all([readRoster(cli,server,force),run(cli,'status',server)]);
    remoteSnapshots[server]={roster:rr,ps:rp};
   }catch{}}));
   return {roster:roster.value,ps:status.status==='fulfilled'?status.value:null,statusError:status.status==='rejected'?diagnostic(status.reason):null,remoteSnapshots};
@@ -54,7 +64,7 @@ export default function activate(orca){
  orca.panels.handle('office.catalog',async(input)=>{
   const environment=typeof input?.environment==='string'?input.environment.trim():'';
   if(environment.length>120||/[\p{Cc}]/u.test(environment)||environment.startsWith('-'))return {ok:false,bots:[],note:'Недопустимое имя среды'};
-  try{if(!pending.has(environment))pending.set(environment,read(environment).finally(()=>pending.delete(environment)));const {roster,ps,statusError,remoteSnapshots}=await pending.get(environment);const bots=catalogFrom(roster,ps,input?.showTasks===true,remoteSnapshots);return {ok:true,bots,statusAvailable:!!ps||Object.values(remoteSnapshots).some(s=>!!s.ps),statusError,platform,workspaceCount:(ps?.worktrees?.length??0)+Object.values(remoteSnapshots).reduce((n,s)=>n+(s.ps?.worktrees?.length??0),0),matchedCount:bots.filter(b=>b.source==='workspace_status').length,knownCount:bots.filter(b=>b.status!=='unknown').length};}
+  try{if(!pending.has(environment))pending.set(environment,read(environment,input?.forceCatalog===true).finally(()=>pending.delete(environment)));const {roster,ps,statusError,remoteSnapshots}=await pending.get(environment);const bots=catalogFrom(roster,ps,input?.showTasks===true,remoteSnapshots);return {ok:true,bots,statusAvailable:!!ps||Object.values(remoteSnapshots).some(s=>!!s.ps),statusError,platform,workspaceCount:(ps?.worktrees?.length??0)+Object.values(remoteSnapshots).reduce((n,s)=>n+(s.ps?.worktrees?.length??0),0),matchedCount:bots.filter(b=>b.source==='workspace_status').length,knownCount:bots.filter(b=>b.status!=='unknown').length};}
   catch(e){return {ok:false,bots:[],note:'Каталог Orca недоступен · '+diagnostic(e)+' · '+platform,code:diagnostic(e),platform};}
  });
 }

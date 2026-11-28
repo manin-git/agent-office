@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "agent-office",
   "name": "Manin Studio Agent Office",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Choose up to seven existing Orca bots, customize their 3D avatars and observe live activity.",
   "engines": {
     "orca": ">=1.4.265"
