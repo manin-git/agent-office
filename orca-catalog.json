@@ -1,0 +1,35 @@
+{
+  "catalogVersion": 2,
+  "name": "Manin Studio Plugins",
+  "owner": "manin-git",
+  "plugins": [
+    {
+      "id": "manin-git.agent-office",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/manin-git/agent-office.git",
+        "ref": "release"
+      },
+      "description": "Interactive 3D office for Orca bots",
+      "categories": [
+        "productivity"
+      ],
+      "releases": [
+        {
+          "version": "0.7.1",
+          "commit": "ea38d558c2b2dd4ee7b2a9a52717f2b371dd5dff",
+          "contentHash": "9225d79eff4fa404504fc1ba8a591597f7f44f36ea25b28bab10037ae0a2910f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.265",
+          "name": "Manin Studio Agent Office",
+          "license": "MIT",
+          "repository": "https://github.com/manin-git/agent-office",
+          "capabilities": [
+            "storage:own"
+          ],
+          "updatedAt": "2026-11-28T20:56:02.167Z"
+        }
+      ]
+    }
+  ]
+}
