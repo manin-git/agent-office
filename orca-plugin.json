@@ -3,7 +3,7 @@
   "execution": "sandboxed-ui",
   "id": "agent-office",
   "name": "Manin Studio Agent Office",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Independent interactive 3D office for Manin Studio agents.",
   "engines": {
     "orca": ">=1.4.246"
