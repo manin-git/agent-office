@@ -35,7 +35,8 @@ else
   echo 'Cannot read release branch'; exit 1
 fi
 cp -R "$source_dir/plugin-dist/." "$tmp/"
-printf '# Agent Office %s\n\nGenerated package from source commit %s. Install from the release branch.\n' "$version" "$SOURCE_SHA" > "$tmp/README.md"
+cp "$source_dir/LICENSE" "$tmp/LICENSE"
+printf '# Agent Office %s\n\nGenerated package from source commit %s. Install from the release branch.\n\nOpen-source software under the MIT License. Free for personal, educational, research and commercial use, modification and redistribution with copyright and license notices retained. Third-party dependencies retain their own licenses. See LICENSE.\n' "$version" "$SOURCE_SHA" > "$tmp/README.md"
 git -C "$tmp" add --all
 git -C "$tmp" commit -m "Release $version (source $SOURCE_SHA)"
 git_auth -C "$tmp" push origin HEAD:refs/heads/release
