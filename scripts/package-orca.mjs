@@ -15,4 +15,5 @@ await rm(out,{recursive:true,force:true});await mkdir(join(out,'dist'),{recursiv
 await writeFile(join(out,'dist/index.html'),html);
 await writeFile(join(out,'orca-plugin.json'),JSON.stringify(manifest,null,2)+'\n');
 await mkdir(join(out,'licenses'),{recursive:true});await copyFile('node_modules/three/LICENSE',join(out,'licenses/three-LICENSE.txt'));
+await copyFile('LICENSE',join(out,'LICENSE'));
 console.log('Packaged sandboxed plugin: '+out);
