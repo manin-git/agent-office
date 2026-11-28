@@ -6,7 +6,7 @@ const cleanText=(v,max=160)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f
 const words=v=>cleanText(v,256).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function roleHint(title){const t=' '+words(title)+' ';const matches=Object.entries(aliases).filter(([,names])=>names.some(n=>t.includes(' '+words(n)+' ')));return matches.length===1?matches[0][0]:null;}
 const emptyAgents=()=>TEAM.map(a=>({...a,status:'unknown'}));
-export const unavailable=()=>({mode:'unavailable',rows:[],agents:emptyAgents(),note:'Orca: данные недоступны. Демонстрационные статусы отключены.'});
+export const unavailable=(reason='Данные недоступны')=>({mode:'unavailable',rows:[],agents:emptyAgents(),note:'Orca: '+reason+'. Демонстрационные статусы отключены.'});
 export function sanitizeRows(result,terminals=[],showTitles=false){
  if(!Array.isArray(result?.agents))throw new Error('Invalid agents.list result');
  const seen=new Set(),duplicates=new Set(),rows=[];
@@ -42,18 +42,18 @@ export function autoBindings(rows,previous={},manual={}){
  return result;
 }
 export async function readHost(host=globalThis.orca?.host,signal,showTitles=false){
- if(!host||typeof host.call!=='function'||typeof host.has!=='function')return unavailable();
+ if(!host||typeof host.call!=='function'||typeof host.has!=='function')return unavailable('Нет соединения с Plugin Host API');
  try{
-  if(!host.has('agents.list')||!host.has('workspace.readContext'))return unavailable();
+  if(!host.has('agents.list')||!host.has('workspace.readContext'))return unavailable('Host API не предоставляет agents.list или workspace.readContext');
   const options=signal?{signal}:undefined;
   const before=await host.call('workspace.readContext',{},options);
-  if(typeof before?.workspaceId!=='string'||!before.workspaceId)return unavailable();
+  if(typeof before?.workspaceId!=='string'||!before.workspaceId)return unavailable('Нет активной рабочей области или её ID не передан');
   const result=await host.call('agents.list',{},options);
   const after=await host.call('workspace.readContext',{},options);
   if(after?.workspaceId!==before.workspaceId)return {...unavailable(),resetBindings:true};
   const rows=sanitizeRows(result,after.terminals??[],showTitles);
   return {mode:'host',rows,workspaceId:before.workspaceId,note:'Orca: активная рабочая область. Автопривязка активных терминалов; неподтверждённые роли обозначены как агенты.'};
- }catch{return unavailable();}
+ }catch(e){const code=typeof e?.code==='string'&&/^[a-z_]{1,40}$/.test(e.code)?' ('+e.code+')':'';return unavailable('Не удалось прочитать статусы'+code);}
 }
 // Polling is the fallback, events trigger a fresh authoritative snapshot rather than guessing identity.
 export function watchHost(orca,onSnapshot,{interval=1500,timeout=5000,showTitles=()=>false}={}){
