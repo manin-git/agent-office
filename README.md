@@ -1,6 +1,6 @@
 # Manin Studio Agent Office
 
-Private 3D office prototype for Orca. Version 0.4.0.
+Private 3D office prototype for Orca. Version 0.5.0.
 
 ## Preview
 Node.js 22.12+.
@@ -29,3 +29,8 @@ A new room contains a gaming couch (two reserved seats), two coffee sofas (four 
 
 ## v0.4.0 — Navigation and visual activity
 Grid-based A* routing with static obstacle footprints, smoothed paths, seat access portals and cached routes replaces fixed waypoints. All 42 desk/seat combinations were checked against the navigation algorithm. Agents turn smoothly and display their simulated activity separately from Orca status. Adjacent occupied seats show decorative social links; these are not real messages or tasks. No meetings or agent calls are triggered. Dynamic agent-to-agent avoidance, browser visual verification, full npm test/build execution and Orca integration remain pending.
+
+## v0.5.0 — Orca live status (experimental)
+The sandboxed UI uses the documented `workspace.readContext` and `agents.list` methods and subscribes to `agent.status.changed` and `workspace.changed`, with an 8-second polling fallback. It lists agents in the focused workspace only. Assign each role to its terminal in the role card. Terminal IDs and session IDs are matched explicitly; changing workspace clears assignments, changing session invalidates a binding, and missing/unknown statuses never become idle. Bindings are memory-only. Titles, prompts and task text are not retained. No worker, command execution, agent launches or network access.
+
+Build a standalone plugin folder: `npm run build:orca`. Validate and inspect with `orca plugin validate ./plugin-dist` and `orca plugin inspect ./plugin-dist`. Do not use the source folder for installation (it contains node_modules). After reviewing permissions, use the documented local development load command on the host that actually owns the Orca plugin runtime. This package is not yet validated in a live Orca instance. The SDK's focused-workspace agents.list is not a global bot/worker registry.
