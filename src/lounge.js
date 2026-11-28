@@ -17,9 +17,9 @@ export function buildLounge(scene){
  soft(p,0,-.25,12.8,20,.50,7.6,dark,.03);soft(p,0,.015,12.8,19.7,.05,7.6,m(0x45484f),.015);
  // Front cutaway; the north entrance remains fully open.
  for(const x of [-9.83,9.83])soft(p,x,.65,12.8,.20,1.3,7.6,dark,.03);
- soft(p,0,.36,16.48,19.8,.72,.2,dark,.03);
+ 
  for(const x of [-9.72,9.72])soft(p,x,1.30,12.8,.06,.04,7.5,accent,.008);
- soft(p,0,.72,16.36,19.5,.05,.06,accent,.008);
+ 
  // Open room divider between gaming and coffee seating.
  soft(p,-.85,.46,13.9,.12,.92,4.5,steel,.025);
  soft(p,-.85,.98,13.9,.08,.04,4.5,accent,.008);
@@ -55,8 +55,24 @@ export function buildLounge(scene){
  soft(p,6.75,1.43,10.48,.26,.09,.22,steel,.02);
  for(const x of [5.4,5.7,7.8,8.1])cup(p,x,1.34,10.15);
  for(const x of [2.9,6.75]){soft(p,x,.24,12.15,.20,.47,.20,steel,.035);soft(p,x,.51,12.15,1.6,.13,.80,wood,.06);cup(p,x-.32,.66,12.15);cup(p,x+.32,.66,12.15);}
- const title=textTexture(768,192,(g,w,h)=>{g.fillStyle='#272c36';g.fillRect(0,0,w,h);g.fillStyle='#ffa133';g.font='900 60px sans-serif';g.fillText('OFF DUTY / LOUNGE',30,88);g.fillStyle='#dedbd5';g.font='27px monospace';g.fillText('PLAY • COFFEE • RECHARGE',32,143);});
- panel(p,2.9,1.02,10.64,3.0,.75,title);
+
+ // Dining annex, continuous floor and open access from the lounge.
+ soft(p,0,-.25,19.6,20,.50,6.0,dark,.03);soft(p,0,.015,19.6,19.7,.05,6.0,m(0x45484f),.015);
+ for(const x of [-9.83,9.83]){soft(p,x,.65,19.6,.20,1.3,6.0,dark,.03);soft(p,x,1.30,19.6,.06,.04,5.9,accent,.008);}
+ soft(p,0,.36,22.48,19.8,.72,.2,dark,.03);soft(p,0,.72,22.36,19.5,.05,.06,accent,.008);
+ soft(p,3,.069,19.7,5.5,.035,4.8,m(0x37332f),.02);
+ // Tall two-door refrigerator, with interior shelves and hinged upper door.
+ const fridge=new T.Group();fridge.position.set(-7.4,0,18.3);p.add(fridge);
+ soft(fridge,0,1.2,-.16,1.65,2.4,.75,steel,.10);
+ soft(fridge,0,1.57,.20,1.42,1.46,.10,black,.03);
+ for(const y of [1.13,1.55,1.98]){soft(fridge,0,y,.30,1.35,.045,.42,cream,.01);for(const x of [-.42,.05,.42])soft(fridge,x,y+.13,.28,.18,.22,.18,x===.05?tan:cream,.025);}
+ const door=new T.Group();door.position.set(-.81,0,.43);fridge.add(door);
+ soft(door,.81,1.66,0,1.62,1.46,.15,cream,.07);soft(door,1.45,1.63,.10,.075,.50,.07,steel,.018);
+ soft(fridge,0,.46,.43,1.62,.86,.15,cream,.06);soft(fridge,.62,.51,.54,.075,.38,.07,steel,.018);
+ // Dining table with four chairs, plates, bowls and bottles.
+ soft(p,3,.88,19.7,3.7,.16,1.6,wood,.08);for(const x of [1.55,4.45])soft(p,x,.43,19.7,.22,.82,1.25,steel,.03);
+ for(const x of [2.1,3.9])for(const z of [18.40,21.0]){const side=z>19.7?1:-1;soft(p,x,.48,z,.78,.16,.72,dark,.08);soft(p,x,.89,z+side*.32,.77,.70,.13,tan,.06);for(const dx of [-.27,.27])for(const dz of [-.23,.23])soft(p,x+dx,.22,z+dz,.08,.44,.08,steel,.01);const plate=new T.Mesh(new T.CylinderGeometry(.22,.20,.04,24),cream);plate.position.set(x,1.0,19.7+side*.44);p.add(plate);}
+ for(const x of [2.45,3.55]){cup(p,x,1.05,19.7);soft(p,x+.2,1.05,19.7,.12,.20,.12,blue,.025);}
  let active=false;consoleLed.visible=false;
- return {setGaming(value){if(active===value)return;active=value;screen.material.map=active?on:off;screen.material.needsUpdate=true;consoleLed.visible=active;light.intensity=active?4:0;}};
+ return {setFridge(value,dt){door.rotation.y+=((value?-1.15:0)-door.rotation.y)*(1-Math.exp(-dt*7));},setGaming(value){if(active===value)return;active=value;screen.material.map=active?on:off;screen.material.needsUpdate=true;consoleLed.visible=active;light.intensity=active?4:0;}};
 }
