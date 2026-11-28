@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {soft} from './visuals.js';
+import {FRIDGE_POSITION,COFFEE_TABLE_Z} from './state.js';
 const m=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.65,...opts});
 const dark=m(0x242932),black=m(0x12151b),wood=m(0x997451),tan=m(0xa36f46),fabric=m(0x4c5261),cream=m(0xe9e3d7),steel=m(0x656d75,{metalness:.6}),accent=m(0xffa133,{emissive:0xff8b21,emissiveIntensity:.8}),blue=m(0x4bdaff,{emissive:0x3ac9ff,emissiveIntensity:1.4});
 function couch(p,x,z,w,material){
@@ -54,7 +55,7 @@ export function buildLounge(scene){
  soft(p,6.75,1.51,10.37,.96,.36,.10,black,.035);
  soft(p,6.75,1.43,10.48,.26,.09,.22,steel,.02);
  for(const x of [5.4,5.7,7.8,8.1])cup(p,x,1.34,10.15);
- for(const x of [2.9,6.75]){soft(p,x,.24,12.15,.20,.47,.20,steel,.035);soft(p,x,.51,12.15,1.6,.13,.80,wood,.06);cup(p,x-.32,.66,12.15);cup(p,x+.32,.66,12.15);}
+ for(const x of [2.9,6.75]){soft(p,x,.24,COFFEE_TABLE_Z,.20,.47,.20,steel,.035);soft(p,x,.51,COFFEE_TABLE_Z,1.6,.13,.80,wood,.06);cup(p,x-.32,.66,COFFEE_TABLE_Z);cup(p,x+.32,.66,COFFEE_TABLE_Z);}
 
  // Dining annex, continuous floor and open access from the lounge.
  soft(p,0,-.25,19.6,20,.50,6.0,dark,.03);soft(p,0,.015,19.6,19.7,.05,6.0,m(0x45484f),.015);
@@ -62,7 +63,7 @@ export function buildLounge(scene){
  soft(p,0,.36,22.48,19.8,.72,.2,dark,.03);soft(p,0,.72,22.36,19.5,.05,.06,accent,.008);
  soft(p,3,.069,19.7,5.5,.035,4.8,m(0x37332f),.02);
  // Tall two-door refrigerator, with interior shelves and hinged upper door.
- const fridge=new T.Group();fridge.position.set(-7.4,0,18.3);p.add(fridge);
+ const fridge=new T.Group();fridge.position.set(FRIDGE_POSITION[0],0,FRIDGE_POSITION[1]);p.add(fridge);
  soft(fridge,0,1.2,-.16,1.65,2.4,.75,steel,.10);
  soft(fridge,0,1.57,.20,1.42,1.46,.10,black,.03);
  for(const y of [1.13,1.55,1.98]){soft(fridge,0,y,.30,1.35,.045,.42,cream,.01);for(const x of [-.42,.05,.42])soft(fridge,x,y+.13,.28,.18,.22,.18,x===.05?tan:cream,.025);}
