@@ -1,4 +1,5 @@
 import {OBSTACLES,routeBetween,findPath,segmentClear} from './navigation.js';
+import {FRIDGE_ACCESS} from './state.js';
 import {studyTopic} from './activity-profiles.js';
 // Deterministic, read-only visualization state. No tasks or meetings are triggered.
 export const LOUNGE_SEATS=Object.freeze([
@@ -18,7 +19,7 @@ export const ROAM_SPOTS=Object.freeze([
  {id:'walk-3',kind:'walk',x:8.9,z:12.1}
 ].map(Object.freeze));
 export const FOOD_SEATS=Object.freeze([2.1,3.9].flatMap(x=>[18.4,21.0].map(z=>Object.freeze({id:'food:'+x+':'+z,kind:'food',x,z,angle:z>19.7?0:Math.PI}))));
-export const FRIDGE_SPOT=Object.freeze({id:'fridge',kind:'fridge',x:-7.4,z:19.55});
+export const FRIDGE_SPOT=Object.freeze({id:'fridge',kind:'fridge',x:FRIDGE_ACCESS[0],z:FRIDGE_ACCESS[1]});
 const routeCache=new Map();
 function foodRoute(agent,seat){
  const first=standingRoute(agent,FRIDGE_SPOT);if(!first)return null;
@@ -50,7 +51,7 @@ export function pointAt(path,d){
 }
 export class LoungeState{
  constructor({random=Math.random,autonomous=false,deskFocus=false}={}){this.moves=new Map();this.history=new Map();this.random=random;this.autonomous=autonomous;this.deskFocus=deskFocus;this.time=0;}
- study(a,previous=''){return {kind:'study',topic:studyTopic(a.role,this.random,previous),pose:['typing','reading','mouse'][Math.min(2,Math.floor(this.random()*3))],until:this.time+45+this.random()*45};}
+ study(a,previous=''){return {kind:'study',topic:studyTopic(a.role,this.random,previous),pose:['typing','reading','mouse'][Math.min(2,Math.floor(this.random()*3))],until:this.time+16+this.random()*12};}
  update(agents,dt){
   const safeDt=Math.min(.1,Math.max(0,Number.isFinite(dt)?dt:0));this.time+=safeDt;
   const byId=new Map(agents.map(a=>[a.id,a]));
@@ -71,13 +72,13 @@ export class LoungeState{
    if(this.moves.has(a.id))continue;
    let previous=this.history.get(a.id);
    if(this.deskFocus){
-    if(!previous?.kind){previous=this.study(a,previous?.topic);previous.until=this.time+12+this.random()*45;this.history.set(a.id,previous);}
+    if(!previous?.kind){previous=this.study(a,previous?.topic);previous.until=this.time+5+this.random()*25;this.history.set(a.id,previous);}
     if(previous.until>this.time)continue;
-    // Desk cycles dominate; a phone break is seated and never starts real work.
+    // Short study sessions alternate with longer social, dining and leisure breaks.
     if(previous.kind==='phone'){this.history.set(a.id,this.study(a,previous.topic));continue;}
     const roll=this.random();
-    if(roll<.20){this.history.set(a.id,this.study(a,previous.topic));continue;}
-    if(roll<.40){this.history.set(a.id,{...previous,kind:'phone',until:this.time+8+this.random()*12});continue;}
+    if(roll<.06){this.history.set(a.id,this.study(a,previous.topic));continue;}
+    if(roll<.30){this.history.set(a.id,{...previous,kind:'phone',until:this.time+20+this.random()*16});continue;}
    }else if(previous&&previous.ready>this.time)continue;
    const taken=new Set([...this.moves.values()].map(m=>m.seat.id));
    let options=LOUNGE_SEATS.filter(s=>!taken.has(s.id));
@@ -85,10 +86,10 @@ export class LoungeState{
     options=[...options,...ROAM_SPOTS.filter(s=>!taken.has(s.id))];
     if(this.deskFocus&&![...this.moves.values()].some(m=>m.pickup!==undefined&&!m.picked&&!m.returning))options.push(...FOOD_SEATS.filter(s=>!taken.has(s.id)));
     const mates={'game-1':'game-2','game-2':'game-1','coffee-1':'coffee-2','coffee-2':'coffee-1','coffee-3':'coffee-4','coffee-4':'coffee-3','chat-1':'chat-2','chat-2':'chat-1'};
-    const preference=this.random();const preferred=preference<.32?'coffee':preference<.56?'food':preference<.75?'chat':preference<.90?'game':'walk';
+    const preference=this.random();const preferred=preference<.30?'coffee':preference<.53?'food':preference<.77?'chat':preference<.94?'game':'walk';
     options=options.map(s=>({s,score:this.random()+(taken.has(mates[s.id])?(this.deskFocus?.25:.9):0)-(previous?.last===s.id?2:0)+(this.deskFocus&&s.kind===preferred?3:0)})).sort((a,b)=>b.score-a.score).map(x=>x.s);
    }
-   for(const seat of options){const meal=seat.kind==='food'?mealRoute(a,seat):null;const path=seat.kind==='food'?meal?.path:routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0,dwell:seat.kind==='food'?15+this.random()*20:seat.kind==='walk'?2+this.random()*4:8+this.random()*15,returning:false,topic:previous?.topic,...(meal?{pickup:meal.pickup,pickupLeft:3.5,picked:false,returnPath:meal.returnPath}:{})});break;}
+   for(const seat of options){const meal=seat.kind==='food'?mealRoute(a,seat):null;const path=seat.kind==='food'?meal?.path:routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0,dwell:seat.kind==='food'?30+this.random()*20:seat.kind==='walk'?6+this.random()*9:seat.kind==='game'?35+this.random()*20:25+this.random()*20,returning:false,topic:previous?.topic,...(meal?{pickup:meal.pickup,pickupLeft:3.5,picked:false,returnPath:meal.returnPath}:{})});break;}
    if(this.deskFocus&&!this.moves.has(a.id))this.history.set(a.id,this.study(a,previous?.topic));
   }
   const states=new Map();
