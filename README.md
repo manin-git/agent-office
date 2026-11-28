@@ -1,6 +1,12 @@
 # Manin Studio Agent Office
 
-Private 3D office prototype for Orca. Version 0.5.0.
+Open-source interactive 3D office for Orca. Version 0.5.0.
+
+## Open source & license
+
+Agent Office is open-source software developed by Manin Studio and released under the [MIT License](LICENSE). You are free to use, study, modify, integrate and redistribute the software for personal, educational, research and commercial purposes, provided that the copyright and license notices are retained.
+
+Contributions, forks and independent improvements are welcome. The software is provided as is, without warranty. Third-party dependencies retain their respective licenses. The MIT License grants rights to the published software, not access to private infrastructure, accounts, credentials, agent data or confidential configurations; it does not grant trademark rights or imply endorsement by Manin Studio.
 
 ## Preview
 Node.js 22.12+.
@@ -22,7 +28,7 @@ Use http://localhost:5173 locally or forward the port through SSH. Do not expose
 The scene currently uses demo data by default. Dashboard textures and the animated core are decorative, not real metrics. The Orca manifest and host bridge remain provisional; do not install into production until validated against the installed Orca SDK and real agent ID/status methods. No arbitrary shell commands, agent mutation or external network requests are implemented by the application. Dependency installation requires registry access; review and commit a lockfile before release.
 
 ## Development
-The scene uses Three.js with local bundled dependencies. No Bot World code or assets are included. Project code is private and proprietary; dependencies have their own licenses.
+The scene uses Three.js with local bundled dependencies. No Bot World code or assets are included. Project code is MIT-licensed; dependencies have their own licenses.
 
 ## Lounge / v0.3.0
 A new room contains a gaming couch (two reserved seats), two coffee sofas (four seats), an espresso machine, console-inspired hardware and an occupancy-controlled TV with original GTA VI-inspired typography. Only idle agents enter the lounge; waiting/unknown/error statuses stay at or return to their workstations. Routes use fixed waypoints, not full collision avoidance. The TV switches on after an agent arrives at a gaming seat and off when the last leaves. In demo mode select an agent and use the demo button to simulate idle/working transitions. No actual Orca tasks are started. Use the Lounge camera shortcut to inspect the room. Browser rendering and installed-host integration still require verification.
@@ -35,7 +41,7 @@ The sandboxed UI uses the documented `workspace.readContext` and `agents.list` m
 
 Build a standalone plugin folder: `npm run build:orca`. Validate and inspect with `orca plugin validate ./plugin-dist` and `orca plugin inspect ./plugin-dist`. Do not use the source folder for installation (it contains node_modules). After reviewing permissions, use the documented local development load command on the host that actually owns the Orca plugin runtime. This package is not yet validated in a live Orca instance. The SDK's focused-workspace agents.list is not a global bot/worker registry.
 
-## Private Git distribution
+## Git distribution
 The main branch contains source code. GitHub Actions builds and tests the package on pushes to main (and manual runs). Only after successful checks does it create or advance the release branch, without force-pushing. Same-version builds do not replace a published release; bump package and manifest versions together for the next release.
 
-After the first successful publish, install using `manin-git/agent-office@release` (Git source with ref `release`) in Orca. The Orca host must have its own Git credentials for this private repository. Use the manual Update action after reviewing the changes. The package has no worker and no extra privileges. Do not install from main or enable automatic updates until the live host has been tested. GitHub package checks are not a substitute for Orca's own validation. A dependency lockfile still needs to be generated and committed for fully repeatable dependency installation.
+After the first successful publish, install using `manin-git/agent-office@release` (Git source with ref `release`) in Orca. If the repository is private, the Orca host must have its own Git credentials. Public Git access does not require repository authentication. Use the manual Update action after reviewing the changes. The package has no worker and no extra privileges. Do not install from main or enable automatic updates until the live host has been tested. GitHub package checks are not a substitute for Orca's own validation. A dependency lockfile still needs to be generated and committed for fully repeatable dependency installation.
