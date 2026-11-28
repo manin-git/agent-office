@@ -5,7 +5,7 @@ import {LIMIT,APPEARANCES,validateRoster,addBot,resolveRoster} from './roster.js
 const el=id=>document.getElementById(id),embedded=!!globalThis.orca||window.parent!==window;
 const host=()=>globalThis.orca?.host;
 const STORE='office.roster.v1';
-let roster=[],catalog=[],agents=[],selected=null,office,ready=false,live=false,pending=false,showTitles=false,disposed=false,bootTimer,pollTimer,saveQueue=Promise.resolve(),storageAvailable=false,lastKey='';
+let targetEnvironment='',roster=[],catalog=[],agents=[],selected=null,office,ready=false,live=false,pending=false,showTitles=false,disposed=false,bootTimer,pollTimer,saveQueue=Promise.resolve(),storageAvailable=false,lastKey='';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const demoCatalog=Array.from({length:9},(_,i)=>({key:'demo-'+i,name:'Демо-бот '+(i+1),model:'Demo',status:i%3===0?'working':'idle'}));
 const controls=node('section',undefined,'office-roster-controls');
@@ -14,6 +14,11 @@ const addLook=node('select');addLook.setAttribute('aria-label','Выбрать �
 for(const a of APPEARANCES)addLook.append(new Option(a.name,a.id));
 const add=node('button','+ Добавить бота','roster-add');const saveStatus=node('p','', 'roster-save');saveStatus.setAttribute('role','status');
 controls.append(node('h3','Каталог ботов'),picker,node('label','Персонаж'),addLook,add,saveStatus);
+const connectionSettings=node('details');connectionSettings.append(node('summary','Подключение к Orca'));
+const environmentInput=node('input');environmentInput.placeholder='Автоматически (или имя среды)';environmentInput.maxLength=120;environmentInput.setAttribute('aria-label','Имя подключенной среды Orca');
+const connect=node('button','Применить и проверить');connectionSettings.append(environmentInput,connect);controls.append(connectionSettings);
+connectionSettings.hidden=!embedded;
+connect.onclick=()=>{if(pending)return;targetEnvironment=environmentInput.value.trim();void refresh();};
 el('roster').before(controls);
 const privacy=node('label',undefined,'roster-privacy'),toggle=node('input');toggle.type='checkbox';privacy.append(toggle,document.createTextNode(' Показывать названия задач (только в этой сессии)'));el('host-note').after(privacy);privacy.hidden=!embedded;
 el('demo-toggle').hidden=embedded;
@@ -65,13 +70,13 @@ async function refresh(){
  if(!embedded||pending||disposed||!ready)return;pending=true;
  try{
   if(!host()?.has('plugin.request'))throw Error('Host API не поддерживает запрос каталога');
-  const res=await host().call('plugin.request',{name:'office.catalog',input:{showTasks:showTitles},timeoutMs:12000});
+  const res=await host().call('plugin.request',{name:'office.catalog',input:{showTasks:showTitles,environment:targetEnvironment},timeoutMs:22000});
   if(disposed)return;const out=res?.output;
   if(!out?.ok||!Array.isArray(out.bots))throw Error(out?.note||'Каталог не прочитан');
   catalog=out.bots.map(b=>{if(showTitles)return b;const {taskTitle,...safe}=b;return safe;});live=true;
   el('connection').textContent='ORCA · '+catalog.length+' ботов';
-  el('host-note').textContent=out.statusAvailable?'Каталог Orca · статусы из рабочих областей; неизвестные не имитируют работу.':'Каталог доступен; статусы рабочих областей недоступны.';
- }catch(e){if(disposed)return;live=false;el('connection').textContent='OFFLINE · каталог';el('host-note').textContent=String(e?.message||'Нет связи с Orca').slice(0,220);catalog=catalog.map(({taskTitle,...b})=>({...b,status:'unknown'}));}
+  el('host-note').textContent=out.statusAvailable?'Каталог Orca · статусы из рабочих областей; неизвестные не имитируют работу.':'Каталог доступен; статусы рабочих областей недоступны'+(out.statusError?' · '+out.statusError:'')+'.';
+ }catch(e){if(disposed)return;live=false;el('connection').textContent='OFFLINE · каталог';el('host-note').textContent=String(e?.message||'Нет связи с Orca').slice(0,220);connectionSettings.open=true;catalog=catalog.map(({taskTitle,...b})=>({...b,status:'unknown'}));}
  finally{pending=false;if(!disposed)render();}
 }
 async function boot(){
