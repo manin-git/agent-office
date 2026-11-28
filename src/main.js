@@ -7,7 +7,7 @@ const el=id=>document.getElementById(id),embedded=!!globalThis.orca||window.pare
 const host=()=>globalThis.orca?.host;
 const STORE='office.roster.v1';
 const stateCache=new StatusCache();
-let canAdd=false,diagTimer,failures=0,okCount=0,failCount=0,reconnects=0,lastOk=null,lastLatency=null,lastError='',lastInfo='',lastPhase='connecting';
+let canAdd=false,diagTimer,failures=0,okCount=0,failCount=0,reconnects=0,lastOk=null,lastData=null,lastLatency=null,lastError='',lastInfo='';
 let targetEnvironment='',roster=[],catalog=[],agents=[],selected=null,office,ready=false,live=false,pending=false,showTitles=false,disposed=false,bootTimer,pollTimer,saveQueue=Promise.resolve(),storageAvailable=false,lastKey='';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const demoCatalog=Array.from({length:9},(_,i)=>({key:'demo-'+i,name:'Демо-бот '+(i+1),model:'Demo',status:i%3===0?'working':'idle'}));
@@ -21,7 +21,7 @@ const connectionSettings=node('details');connectionSettings.append(node('summary
 const environmentInput=node('input');environmentInput.placeholder='Автоматически (или имя среды)';environmentInput.maxLength=120;environmentInput.setAttribute('aria-label','Имя подключенной среды Orca');
 const connect=node('button','Применить и проверить');connectionSettings.append(environmentInput,connect);controls.append(connectionSettings);
 connectionSettings.hidden=!embedded;
-connect.onclick=()=>{if(pending)return;const next=environmentInput.value.trim();if(next!==targetEnvironment){targetEnvironment=next;stateCache.clear();catalog=[];canAdd=false;live=false;failures=0;lastOk=null;lastError='';lastInfo='';render(true);}void refresh(true);};
+connect.onclick=()=>{if(pending)return;const next=environmentInput.value.trim();if(next!==targetEnvironment){targetEnvironment=next;stateCache.clear();catalog=[];canAdd=false;live=false;failures=0;lastOk=null;lastData=null;lastError='';lastInfo='';render(true);}void refresh(true);};
 const diagnostics=node('p','Ожидание синхронизации…','connection-diagnostics');diagnostics.setAttribute('role','status');connectionSettings.append(diagnostics);
 el('roster').before(controls);
 const privacy=node('label',undefined,'roster-privacy'),toggle=node('input');toggle.type='checkbox';privacy.append(toggle,document.createTextNode(' Показывать названия задач (только в этой сессии)'));el('host-note').after(privacy);privacy.hidden=!embedded;
@@ -43,7 +43,7 @@ function select(id){selected=id;render(true);}
 function render(force=false){
  agents=resolveRoster(roster,catalog,live);
  if(!agents.some(a=>a.id===selected))selected=agents[0]?.id??null;
- const key=JSON.stringify([agents,roster,selected,catalog.map(b=>[b.key,b.name,b.model,b.server]),ready,live]);
+ const key=JSON.stringify([agents,roster,selected,catalog.map(b=>[b.key,b.name,b.model,b.server]),ready,live,canAdd]);
  if(!force&&key===lastKey)return;lastKey=key;
  el('count').textContent=roster.length+' / '+LIMIT;updatePicker();
  el('roster').replaceChildren();
@@ -73,16 +73,15 @@ toggle.onchange=()=>{showTitles=toggle.checked;if(!showTitles){stateCache.hideTi
 try{office=new Office(el('viewport'),el('labels'),select,()=>{const target=el('agent-activity');if(target&&office)target.textContent='В офисе: '+office.activity(selected);});}catch{el('host-note').textContent='WebGL недоступен.';}
 function refreshView(){
  if(!embedded||disposed)return;
- const now=Date.now(),age=lastOk===null?null:Math.max(0,now-lastOk);
+ const now=Date.now(),age=lastData===null?null:Math.max(0,now-lastData);
  catalog=stateCache.view(now);
  live=catalog.length>0||canAdd;
  const stale=catalog.filter(b=>b.stale).length,known=catalog.filter(b=>b.status!=='unknown'&&!b.stale).length;
- const phase=failures===0&&lastOk!==null?'online':lastOk===null?(failures?'offline':'connecting'):age>=STATUS_TTL?'offline':age>=20000?'stale':'reconnecting';
- lastPhase=phase;
+ const phase=failures===0&&lastOk!==null?'online':lastData===null?(failures?'offline':'connecting'):age>=STATUS_TTL?'offline':age>=20000?'stale':'reconnecting';
  const pill=el('connection');pill.dataset.phase=phase;
  pill.textContent=phase==='online'?'ORCA · '+catalog.length+' ботов · '+known+' статусов':phase==='connecting'?'ORCA · подключение':({reconnecting:'RECONNECTING',stale:'STALE',offline:'OFFLINE'}[phase])+' · '+stale+' сохранено';
  el('host-note').textContent=phase==='online'?lastInfo:(lastError||'Ожидание подтверждённых данных')+(stale?' · последние статусы сохранены временно.':'');
- diagnostics.textContent='Последняя полная синхронизация: '+(lastOk===null?'—':new Date(lastOk).toLocaleTimeString())+' · возраст: '+(age===null?'—':Math.floor(age/1000)+' с')+' · ответ: '+(lastLatency===null?'—':lastLatency+' мс')+' · успешно: '+okCount+' · ошибки: '+failCount+' · восстановлений: '+reconnects+(lastError?' · последняя ошибка: '+lastError:'');
+ diagnostics.textContent='Последняя полная синхронизация: '+(lastOk===null?'—':new Date(lastOk).toLocaleTimeString())+' · возраст последних полученных статусов: '+(age===null?'—':Math.floor(age/1000)+' с')+' · ответ: '+(lastLatency===null?'—':lastLatency+' мс')+' · успешно: '+okCount+' · ошибки: '+failCount+' · восстановлений: '+reconnects+(lastError?' · последняя ошибка: '+lastError:'');
  render();
 }
 function schedulePoll(){clearTimeout(pollTimer);if(!disposed)pollTimer=setTimeout(()=>void refresh(),retryDelay(failures));}
@@ -94,9 +93,11 @@ async function refresh(forceCatalog=false){
   if(disposed)return;const out=res?.output;
   if(!out?.ok||!Array.isArray(out.bots))throw Object.assign(Error(),{code:out?.code||'catalog_unavailable'});
   const now=Date.now();stateCache.accept(out.bots,now,showTitles);canAdd=true;
-  const complete=out.statusAvailable&&out.bots.every(b=>b.status!=='unknown');
+  const relevant=roster.length?out.bots.filter(b=>roster.some(x=>x.key===b.key)):out.bots;
+  const complete=out.statusAvailable&&(!roster.length||relevant.length===roster.length)&&relevant.every(b=>b.status!=='unknown');
+  if(complete||relevant.some(b=>b.status!=='unknown'))lastData=now;
   lastInfo='Orca: рабочих областей '+out.workspaceCount+'; сопоставлено ботов '+out.matchedCount+'/'+out.bots.length+'; известных статусов '+out.knownCount+'.';
-  if(complete){if(failures&&lastOk!==null)reconnects++;lastOk=now;failures=0;okCount++;}
+  if(complete){if(failures)reconnects++;lastOk=now;failures=0;okCount++;}
   else{failures++;failCount++;lastError=out.statusError||'partial_status';}
  }catch(e){if(disposed)return;failures++;failCount++;canAdd=false;stateCache.fail();lastError=typeof e?.code==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(e.code)?e.code:'host_request_failed';}
  finally{pending=false;if(!disposed){lastLatency=Math.round(performance.now()-started);refreshView();schedulePoll();}}
