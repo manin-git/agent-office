@@ -16,4 +16,6 @@ await writeFile(join(out,'dist/index.html'),html);
 await writeFile(join(out,'orca-plugin.json'),JSON.stringify(manifest,null,2)+'\n');
 await mkdir(join(out,'licenses'),{recursive:true});await copyFile('node_modules/three/LICENSE',join(out,'licenses/three-LICENSE.txt'));
 await copyFile('LICENSE',join(out,'LICENSE'));
-console.log('Packaged sandboxed plugin: '+out);
+await mkdir(join(out,'worker'),{recursive:true});
+for(const file of ['main.mjs','catalog.mjs'])await copyFile(join('worker',file),join(out,'worker',file));
+console.log('Packaged office plugin: '+out);
