@@ -1,12 +1,12 @@
 {
   "manifestVersion": 2,
-  "execution": "sandboxed-ui",
+  "execution": "trusted-worker",
   "id": "agent-office",
   "name": "Manin Studio Agent Office",
-  "version": "0.6.0",
-  "description": "Interactive 3D office with live Orca terminal status and autonomous visual leisure.",
+  "version": "0.7.0",
+  "description": "Choose up to seven existing Orca bots, customize their 3D avatars and observe live activity.",
   "engines": {
-    "orca": ">=1.4.246"
+    "orca": ">=1.4.265"
   },
   "pluginApi": 1,
   "contributes": {
@@ -21,15 +21,13 @@
   },
   "capabilities": [
     {
-      "kind": "workspace:read"
-    },
-    {
-      "kind": "agent:read"
+      "kind": "storage:own"
     }
   ],
   "license": "MIT",
   "author": {
     "name": "Manin Studio"
   },
-  "repository": "https://github.com/manin-git/agent-office"
+  "repository": "https://github.com/manin-git/agent-office",
+  "main": "worker/main.mjs"
 }
