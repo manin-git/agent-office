@@ -17,5 +17,6 @@ assert.ok(!/<script\b[^>]*\bsrc=/i.test(html));
 assert.ok(!/<link\b[^>]*\brel=["']stylesheet/i.test(html));
 assert.ok(Buffer.byteLength(html)<10*1024*1024);
 assert.ok((await stat(join(root,'licenses/three-LICENSE.txt'))).size>0);
-assert.deepEqual((await readdir(root)).sort(),['dist','licenses','orca-plugin.json']);
+assert.deepEqual((await readdir(root)).sort(),['LICENSE','dist','licenses','orca-plugin.json']);
+assert.equal(await readFile(join(root,'LICENSE'),'utf8'),await readFile('LICENSE','utf8'));
 console.log('Release package checks passed: '+manifest.version);
