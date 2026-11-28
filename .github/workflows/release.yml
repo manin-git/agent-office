@@ -37,3 +37,7 @@ jobs:
           RELEASE_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
         run: bash scripts/publish-release.sh
+      - name: Publish Orca marketplace catalog
+        env:
+          RELEASE_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-catalog.sh
