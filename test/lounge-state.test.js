@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TEAM} from '../src/state.js';
+import {LoungeState,LOUNGE_SEATS,gamingActive,pointAt,lengthOf,routeFor} from '../src/lounge-state.js';
+const idle=()=>TEAM.map(a=>({...a,status:'idle'}));
+const step=(s,a,n=300)=>{let r;for(let i=0;i<n;i++)r=s.update(a,.1);return r;};
+test('only idle agents reserve seats; waiting remains at desk',()=>{const a=TEAM.map(x=>({...x,status:'waiting'}));const s=new LoungeState();assert.ok([...step(s,a).values()].every(x=>x.activity==='desk'));assert.equal(s.moves.size,0);});
+test('TV activates only after arrival at gaming couch',()=>{const a=idle().slice(0,1),s=new LoungeState();assert.equal(gamingActive(s.update(a,0)),false);assert.equal(gamingActive(s.update(a,.1)),false);assert.equal(gamingActive(step(s,a)),true);});
+test('capacity and exclusive seats',()=>{const s=new LoungeState();const r=step(s,idle(),500);assert.equal(s.moves.size,LOUNGE_SEATS.length);assert.equal(new Set([...s.moves.values()].map(m=>m.seat.id)).size,LOUNGE_SEATS.length);assert.equal([...r.values()].filter(x=>x.activity==='game').length,2);assert.equal([...r.values()].filter(x=>x.activity==='coffee').length,4);});
+test('new work reverses movement and turns TV off',()=>{const a=idle().slice(0,1),s=new LoungeState();step(s,a);a[0].status='working';assert.equal(gamingActive(s.update(a,.1)),false);const r=step(s,a);assert.equal(s.moves.size,0);assert.deepEqual([r.get(a[0].id).x,r.get(a[0].id).z],[a[0].seat[0],a[0].seat[1]+1.08]);});
+test('interruption during outbound walk returns home',()=>{const a=idle().slice(0,1),s=new LoungeState();step(s,a,20);a[0].status='working';step(s,a,30);assert.equal(s.moves.size,0);});
+test('route endpoint and finite interpolation',()=>{for(const a of TEAM)for(const b of LOUNGE_SEATS){const p=routeFor(a,b),d=lengthOf(p),end=pointAt(p,d);assert.ok(Math.abs(end.x-b.x)<1e-8&&Math.abs(end.z-b.z)<1e-8);assert.ok(Number.isFinite(end.angle));}});
