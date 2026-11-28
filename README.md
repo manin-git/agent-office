@@ -1,6 +1,6 @@
 # Manin Studio Agent Office
 
-Open-source interactive 3D office for Orca. Version 0.5.0.
+Open-source interactive 3D office for Orca. Version 0.6.0.
 
 ## Open source & license
 
@@ -45,3 +45,6 @@ Build a standalone plugin folder: `npm run build:orca`. Validate and inspect wit
 The main branch contains source code. GitHub Actions builds and tests the package on pushes to main (and manual runs). Only after successful checks does it create or advance the release branch, without force-pushing. Same-version builds do not replace a published release; bump package and manifest versions together for the next release.
 
 After the first successful publish, install using `manin-git/agent-office@release` (Git source with ref `release`) in Orca. If the repository is private, the Orca host must have its own Git credentials. Public Git access does not require repository authentication. Use the manual Update action after reviewing the changes. The package has no worker and no extra privileges. Do not install from main or enable automatic updates until the live host has been tested. GitHub package checks are not a substitute for Orca's own validation. A dependency lockfile still needs to be generated and committed for fully repeatable dependency installation.
+
+## v0.6.0 — Live office & autonomous leisure
+Automatically binds unique named role titles, otherwise displays a stable generic terminal slot with the actual agent kind (not an asserted role). Manual overrides remain available for the current workspace. Real status updates use documented host events plus 1.5-second polling; a workspace terminal update no longer automatically discards bindings. Task and terminal titles are optional session-only display; no prompts are persisted or transmitted. The sidebar reports host availability and terminal count. Idle agents rotate among coffee, games, standing conversations and reachable roaming points; incoming work interrupts leisure and returns the avatar to its desk. Social gestures are purely visual, never real agent messages. Unknown/unbound agents remain at their desks. The documented sandboxed panel API still covers the focused workspace only, and the seven existing avatars represent at most seven terminal agents. No worker, shell access, write capability or external service added. Live host verification remains required.
