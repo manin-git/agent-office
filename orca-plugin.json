@@ -3,8 +3,8 @@
   "execution": "sandboxed-ui",
   "id": "agent-office",
   "name": "Manin Studio Agent Office",
-  "version": "0.5.0",
-  "description": "Independent interactive 3D office for Manin Studio agents.",
+  "version": "0.6.0",
+  "description": "Interactive 3D office with live Orca terminal status and autonomous visual leisure.",
   "engines": {
     "orca": ">=1.4.246"
   },
@@ -26,5 +26,10 @@
     {
       "kind": "agent:read"
     }
-  ]
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Manin Studio"
+  },
+  "repository": "https://github.com/manin-git/agent-office"
 }
