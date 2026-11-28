@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {DIRECTOR_GLASS} from './state.js';
 
 const material=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.65,...opts});
 const graphite=material(0x252830),steel=material(0x454c55,{metalness:.55,roughness:.4}),wood=material(0x9c724d),leather=material(0x9d633e,{roughness:.83}),linen=material(0xc2b8a8),black=material(0x15191f),green=material(0x477b52),amber=material(0xffa133,{emissive:0xff8c22,emissiveIntensity:1.4}),cyan=material(0x53d9e2,{emissive:0x1fa6bd,emissiveIntensity:.9});
@@ -16,17 +17,19 @@ function planter(p,x,z){soft(p,x,.22,z,.68,.42,.68,graphite,.08);for(let i=0;i<8
 function books(p,x,y,z){for(let i=0;i<4;i++)soft(p,x+(i-1.5)*.12,y+.14,z,.095,.28,.23,[linen,amber,graphite,cyan][i],.009);}
 export function furnish(p){
  // Low cutaway partitions preserve visibility in an overhead camera.
- partition(p,-8.25,-4.65,1.3);partition(p,-4.1,-6.45,3.5,Math.PI/2);
+ for(const [x,z,w,angle] of DIRECTOR_GLASS)partition(p,x,z,w,angle);
+ rug(p,-6.525,-8.25,5.45,7.12);
+ soft(p,-6.325,2.18,-4.5,1.55,.055,.065,steel,.01);
  partition(p,7.45,-5.55,3.3);partition(p,5.75,-7.1,3.0,Math.PI/2);
- sign(p,-6.4,3.1,-8.63,4.9,.42,['DIRECTOR OFFICE','01 / MANAGEMENT']);
+ sign(p,-6.4,3.1,-12.63,4.9,.42,['DIRECTOR OFFICE','01 / MANAGEMENT']);
  sign(p,7.5,3.15,-8.63,3.4,.55,['SERVER LAB','07 / INFRASTRUCTURE']);
  // A central illuminated aisle with two subtly raised architectural islands.
  for(const x of [-3,3]){soft(p,x,.065,.65,.075,.025,8.0,amber,.008);}
  for(const x of [-8.8,8.8]){soft(p,x,.075,.65,.07,.04,8.2,cyan,.01);}
  // Timber slats, acoustic panels and wall washer strips.
- for(let i=0;i<18;i++)soft(p,-3+i*.31,1.7,-8.63,.09,3.32,.07,wood,.012);
- soft(p,0,3.46,-8.55,19.5,.06,.08,amber,.01);
- for(let i=0;i<9;i++)soft(p,-9.73,2.05,-7.8+i*.36,.07,2.5,.14,wood,.012);
+ for(let i=0;i<18;i++)soft(p,-3+i*.31,1.7,-12.63,.09,3.32,.07,wood,.012);
+ soft(p,0,3.46,-12.55,19.5,.06,.08,amber,.01);
+ for(let i=0;i<9;i++)soft(p,-9.73,2.05,-11.8+i*.36,.07,2.5,.14,wood,.012);
  // Lounge upgrades; existing seating is dressed, not replaced.
  rug(p,-5.8,6.15,4.9,2.9);
  for(const x of [-7.0,-5.7,-4.4]){soft(p,x,.79,7.22,.98,.18,.68,leather,.08);soft(p,x,1.04,7.34,.57,.45,.22,x===-5.7?linen:graphite,.1);}
