@@ -16,7 +16,7 @@ const picker=node('select');picker.id='bot-picker';picker.setAttribute('aria-lab
 const addLook=node('select');addLook.setAttribute('aria-label','Выбрать внешность персонажа');
 for(const a of APPEARANCES)addLook.append(new Option(a.name,a.id));
 const add=node('button','+ Добавить бота','roster-add');const saveStatus=node('p','', 'roster-save');saveStatus.setAttribute('role','status');
-controls.append(node('h3','Каталог ботов'),picker,node('label','Персонаж'),addLook,add,saveStatus);
+controls.append(node('h3','Каталог ботов'),picker,node('label','Персонаж'),addLook,add,saveStatus,node('p','Свободные занятия — визуальная симуляция. Реальные задачи поступают из Orca.','roster-save'));
 const connectionSettings=node('details');connectionSettings.append(node('summary','Подключение к Orca'));
 const environmentInput=node('input');environmentInput.placeholder='Автоматически (или имя среды)';environmentInput.maxLength=120;environmentInput.setAttribute('aria-label','Имя подключенной среды Orca');
 const connect=node('button','Применить и проверить');connectionSettings.append(environmentInput,connect);controls.append(connectionSettings);
@@ -39,6 +39,7 @@ function updatePicker(){
  picker.disabled=!ready||!canAdd||roster.length>=LIMIT;addLook.disabled=picker.disabled;add.disabled=picker.disabled||!picker.value;
 }
 picker.onchange=()=>{add.disabled=picker.disabled||!picker.value;};
+function agentLine(a){return (a.stale?'Последний: ':'')+STATUS[a.status]+(a.taskTitle?' · '+a.taskTitle:a.status==='idle'&&office?' · '+office.activity(a.id):'');}
 function select(id){selected=id;render(true);}
 function render(force=false){
  agents=resolveRoster(roster,catalog,live);
@@ -50,7 +51,7 @@ function render(force=false){
  if(!roster.length)el('roster').append(node('p','Офис пуст. Выбери бота и персонажа в каталоге.','empty-roster'));
  for(const a of agents){
   const b=node('button',undefined,'agent'+(a.id===selected?' selected':''));b.style.setProperty('--status',STATUS_COLOR[a.status]);b.style.setProperty('--avatar','#'+a.color.toString(16).padStart(6,'0'));
-  const avatar=node('span',a.role.slice(0,1),'avatar'),name=node('span');name.append(node('b',a.role),node('small',(a.stale?'Последний: ':'')+STATUS[a.status]+(a.taskTitle?' · '+a.taskTitle:'')));
+  const avatar=node('span',a.role.slice(0,1),'avatar'),name=node('span');const status=node('small',agentLine(a));status.dataset.agent=a.id;name.append(node('b',a.role),status);
   b.append(avatar,name,node('i',undefined,'swatch'));b.onclick=()=>select(a.id);el('roster').append(b);
  }
  const a=agents.find(x=>x.id===selected);el('detail').replaceChildren();
@@ -70,7 +71,7 @@ function render(force=false){
 }
 add.onclick=()=>{const key=picker.value;if(!ready||!canAdd||!catalog.some(b=>b.key===key))return;const next=addBot(roster,key,addLook.value);if(next.length===roster.length)return;roster=next;selected=resolveRoster(roster,catalog,live).find(a=>a.identity===key)?.id??null;render(true);persist();};
 toggle.onchange=()=>{showTitles=toggle.checked;if(!showTitles){stateCache.hideTitles();catalog=catalog.map(({taskTitle,...b})=>b);render(true);}void refresh();};
-try{office=new Office(el('viewport'),el('labels'),select,()=>{const target=el('agent-activity');if(target&&office)target.textContent='В офисе: '+office.activity(selected);});}catch{el('host-note').textContent='WebGL недоступен.';}
+try{office=new Office(el('viewport'),el('labels'),select,()=>{const target=el('agent-activity');if(target&&office)target.textContent='В офисе: '+office.activity(selected);for(const status of el('roster').querySelectorAll('[data-agent]')){const a=agents.find(a=>a.id===status.dataset.agent);if(a){status.textContent=agentLine(a);status.title=status.textContent;}}});}catch{el('host-note').textContent='WebGL недоступен.';}
 function refreshView(){
  if(!embedded||disposed)return;
  const now=Date.now(),age=lastData===null?null:Math.max(0,now-lastData);
