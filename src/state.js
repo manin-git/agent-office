@@ -1,5 +1,5 @@
 export const TEAM = Object.freeze([
-{id:'director',role:'Директор',color:0x181b22,cap:0xffa133,seat:[0,-6],demo:'working'},
+{id:'director',role:'Директор',color:0x181b22,cap:0xffa133,seat:[-6.5,-6.05],demo:'working'},
 {id:'marketing',role:'Маркетолог',color:0x9e343d,cap:0x242930,seat:[-5.7,-1.8],demo:'working'},
 {id:'content',role:'Контент-мейкер',color:0x7755b9,cap:0x7755b9,seat:[-5.7,3.1],demo:'idle'},
 {id:'automation',role:'Инженер автоматизации',color:0x28795a,cap:0x19382c,seat:[0,-1.8],demo:'working'},
