@@ -50,7 +50,7 @@ export function pointAt(path,d){
 }
 export class LoungeState{
  constructor({random=Math.random,autonomous=false,deskFocus=false}={}){this.moves=new Map();this.history=new Map();this.random=random;this.autonomous=autonomous;this.deskFocus=deskFocus;this.time=0;}
- study(a,previous=''){return {kind:'study',topic:studyTopic(a.role,this.random,previous),until:this.time+45+this.random()*45};}
+ study(a,previous=''){return {kind:'study',topic:studyTopic(a.role,this.random,previous),pose:['typing','reading','mouse'][Math.min(2,Math.floor(this.random()*3))],until:this.time+45+this.random()*45};}
  update(agents,dt){
   const safeDt=Math.min(.1,Math.max(0,Number.isFinite(dt)?dt:0));this.time+=safeDt;
   const byId=new Map(agents.map(a=>[a.id,a]));
@@ -92,7 +92,7 @@ export class LoungeState{
   const states=new Map();
   for(const a of agents){
    const m=this.moves.get(a.id);
-   if(!m){const h=this.history.get(a.id),sim=a.status==='idle'&&this.deskFocus;states.set(a.id,{x:a.seat[0],z:a.seat[1]+1.08,angle:0,activity:sim?(h?.kind==='phone'?'phone':'study'):'desk',topic:sim?h?.topic:undefined,atDesk:true,walking:false,standing:false});continue;}
+   if(!m){const h=this.history.get(a.id),sim=a.status==='idle'&&this.deskFocus;states.set(a.id,{x:a.seat[0],z:a.seat[1]+1.08,angle:0,activity:sim?(h?.kind==='phone'?'phone':'study'):'desk',topic:sim?h?.topic:undefined,pose:sim?h?.pose:undefined,atDesk:true,walking:false,standing:false});continue;}
    const p=pointAt(m.path,m.distance);
    const arrived=!m.returning&&a.status==='idle'&&m.distance>=m.total-1e-5;
    const pickup=!m.returning&&m.pickup!==undefined&&!m.picked&&m.distance>=m.pickup-1e-5;
