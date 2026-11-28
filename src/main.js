@@ -54,7 +54,7 @@ function render(force=false){
   const act=node('p','В офисе: '+(office?.activity(a.id)??'За рабочим столом'),'agent-activity');act.id='agent-activity';
   el('detail').append(node('h3',a.role),node('p',STATUS[a.status]+' · '+(a.model||'Orca')),act);
   if(a.taskTitle)el('detail').append(node('p','Задача: '+a.taskTitle));else if(a.status==='working')el('detail').append(node('p','Выполняет задачу · название недоступно или скрыто'));
-  if(!a.bound)el('detail').append(node('p','Бот не найден или хост недоступен. Место сохранено.'));
+  if(!a.bound)el('detail').append(node('p','Бот не найден или хост недоступен. Место сохранено.'));else if(a.status==='unknown'){const b=catalog.find(b=>b.key===a.identity);el('detail').append(node('p',b?.source==='home_not_found'?'Orca не вернула домашнюю рабочую область бота.':b?.source==='ambiguous_home'?'Несколько домашних областей; статус не определён.':'Нет подтверждённого статуса. Совпавших областей: '+(b?.matchedWorkspaces??0)));}
   const look=node('select');look.setAttribute('aria-label','Внешность выбранного персонажа');for(const p of APPEARANCES)look.append(new Option(p.name,p.id));look.value=a.appearance;
   look.onchange=()=>{roster=validateRoster(roster.map(x=>x.slot===a.slot?{...x,look:look.value}:x));render(true);persist();};
   const remove=node('button','Убрать из офиса','roster-remove');remove.onclick=()=>{roster=roster.filter(x=>x.slot!==a.slot);selected=null;render(true);persist();};
@@ -74,8 +74,8 @@ async function refresh(){
   if(disposed)return;const out=res?.output;
   if(!out?.ok||!Array.isArray(out.bots))throw Error(out?.note||'Каталог не прочитан');
   catalog=out.bots.map(b=>{if(showTitles)return b;const {taskTitle,...safe}=b;return safe;});live=true;
-  el('connection').textContent='ORCA · '+catalog.length+' ботов';
-  el('host-note').textContent=out.statusAvailable?'Каталог Orca · статусы из рабочих областей; неизвестные не имитируют работу.':'Каталог доступен; статусы рабочих областей недоступны'+(out.statusError?' · '+out.statusError:'')+'.';
+  el('connection').textContent='ORCA · '+catalog.length+' ботов · '+catalog.filter(b=>b.status!=='unknown').length+' статусов';
+  el('host-note').textContent=out.statusAvailable?'Orca: рабочих областей '+out.workspaceCount+'; сопоставлено ботов '+out.matchedCount+'/'+catalog.length+'; известных статусов '+out.knownCount+'.':'Каталог доступен; статусы рабочих областей недоступны'+(out.statusError?' · '+out.statusError:'')+'.';
  }catch(e){if(disposed)return;live=false;el('connection').textContent='OFFLINE · каталог';el('host-note').textContent=String(e?.message||'Нет связи с Orca').slice(0,220);connectionSettings.open=true;catalog=catalog.map(({taskTitle,...b})=>({...b,status:'unknown'}));}
  finally{pending=false;if(!disposed)render();}
 }
