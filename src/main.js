@@ -77,7 +77,7 @@ function refreshView(){
  catalog=stateCache.view(now);
  live=catalog.length>0||canAdd;
  const stale=catalog.filter(b=>b.stale).length,known=catalog.filter(b=>b.status!=='unknown'&&!b.stale).length;
- const phase=failures===0&&lastOk!==null?'online':lastData===null?(failures?'offline':'connecting'):age>=STATUS_TTL?'offline':age>=20000?'stale':'reconnecting';
+ const phase=lastData===null?(failures?'offline':'connecting'):age>=STATUS_TTL?'offline':age>=20000?'stale':failures||age>=10000?'reconnecting':'online';
  const pill=el('connection');pill.dataset.phase=phase;
  pill.textContent=phase==='online'?'ORCA · '+catalog.length+' ботов · '+known+' статусов':phase==='connecting'?'ORCA · подключение':({reconnecting:'RECONNECTING',stale:'STALE',offline:'OFFLINE'}[phase])+' · '+stale+' сохранено';
  el('host-note').textContent=phase==='online'?lastInfo:(lastError||'Ожидание подтверждённых данных')+(stale?' · последние статусы сохранены временно.':'');
