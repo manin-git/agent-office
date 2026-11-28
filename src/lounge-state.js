@@ -25,7 +25,7 @@ function foodRoute(agent,seat){
  const approach=[seat.x,seat.z+(seat.z>19.7?1:-1)*.82],target=[seat.x,seat.z];
  if(!segmentClear(approach,target,OBSTACLES,.29,['dining-chair:'+seat.x+':'+seat.z]))return null;
  const second=findPath([FRIDGE_SPOT.x,FRIDGE_SPOT.z],approach,OBSTACLES);
- return second?{path:[...first,...second.slice(1),target],pickup:lengthOf(first)}:null;
+ const direct=findPath(first[1],approach,OBSTACLES);return second&&direct?{path:[...first,...second.slice(1),target],pickup:lengthOf(first),returnPath:[first[0],...direct,target]}:null;
 }
 export function mealRoute(agent,seat){const key=JSON.stringify([agent.id,seat.id,'meal']);if(!routeCache.has(key))routeCache.set(key,foodRoute(agent,seat));return routeCache.get(key);}
 
@@ -61,6 +61,7 @@ export class LoungeState{
    if(m.pickup!==undefined&&!m.returning&&!m.picked&&m.distance>=m.pickup-1e-5){m.pickupLeft-=safeDt;if(m.pickupLeft<=0)m.picked=true;}
    if(idle&&this.autonomous&&!m.returning&&m.distance>=m.total){m.dwell-=safeDt;if(m.dwell<=0)m.returning=true;}
    const returning=!!m.returning;
+   if(returning&&m.returnPath&&m.distance>=m.total-1e-5){m.path=m.returnPath;m.total=lengthOf(m.path);m.distance=m.total;m.returnPath=null;}
    const pause=!returning&&m.pickup!==undefined&&!m.picked&&m.distance>=m.pickup-1e-5;
    if(!pause){m.distance=Math.max(0,Math.min(m.total,m.distance+(returning?-1:1)*safeDt*(returning&&!idle?4.1:2.5)));if(!returning&&m.pickup!==undefined&&!m.picked)m.distance=Math.min(m.distance,m.pickup);}
    if(returning&&m.distance===0){this.moves.delete(id);const a=byId.get(id);this.history.set(id,this.deskFocus&&idle?{...this.study(a,m.topic),last:m.seat.id}:{last:m.seat.id,ready:this.time+(idle?1+this.random()*2:0)});}
@@ -84,9 +85,10 @@ export class LoungeState{
     options=[...options,...ROAM_SPOTS.filter(s=>!taken.has(s.id))];
     if(this.deskFocus&&![...this.moves.values()].some(m=>m.pickup!==undefined&&!m.picked&&!m.returning))options.push(...FOOD_SEATS.filter(s=>!taken.has(s.id)));
     const mates={'game-1':'game-2','game-2':'game-1','coffee-1':'coffee-2','coffee-2':'coffee-1','coffee-3':'coffee-4','coffee-4':'coffee-3','chat-1':'chat-2','chat-2':'chat-1'};
-    options=options.map(s=>({s,score:this.random()+(taken.has(mates[s.id])?.25:0)-(previous?.last===s.id?2:0)+(this.deskFocus?({food:.13,coffee:.15,game:-.22,walk:-.15}[s.kind]??0):0)})).sort((a,b)=>b.score-a.score).map(x=>x.s);
+    const preference=this.random();const preferred=preference<.32?'coffee':preference<.56?'food':preference<.75?'chat':preference<.90?'game':'walk';
+    options=options.map(s=>({s,score:this.random()+(taken.has(mates[s.id])?(this.deskFocus?.25:.9):0)-(previous?.last===s.id?2:0)+(this.deskFocus&&s.kind===preferred?3:0)})).sort((a,b)=>b.score-a.score).map(x=>x.s);
    }
-   for(const seat of options){const meal=seat.kind==='food'?mealRoute(a,seat):null;const path=seat.kind==='food'?meal?.path:routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0,dwell:seat.kind==='food'?15+this.random()*20:seat.kind==='walk'?2+this.random()*4:8+this.random()*15,returning:false,topic:previous?.topic,...(meal?{pickup:meal.pickup,pickupLeft:3.5,picked:false}:{})});break;}
+   for(const seat of options){const meal=seat.kind==='food'?mealRoute(a,seat):null;const path=seat.kind==='food'?meal?.path:routeFor(a,seat);if(!path)continue;this.moves.set(a.id,{seat,path,total:lengthOf(path),distance:0,dwell:seat.kind==='food'?15+this.random()*20:seat.kind==='walk'?2+this.random()*4:8+this.random()*15,returning:false,topic:previous?.topic,...(meal?{pickup:meal.pickup,pickupLeft:3.5,picked:false,returnPath:meal.returnPath}:{})});break;}
    if(this.deskFocus&&!this.moves.has(a.id))this.history.set(a.id,this.study(a,previous?.topic));
   }
   const states=new Map();
