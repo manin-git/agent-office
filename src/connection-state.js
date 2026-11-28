@@ -24,7 +24,7 @@ export class StatusCache{
  view(now){
   return [...this.rows.values()].map(({bot,at,confirmed})=>{
    if(at===null||now-at>=this.ttl){const {taskTitle,...safe}=bot;return {...safe,status:'unknown',stale:false};}
-   return {...bot,stale:!confirmed};
+   return {...bot,stale:!confirmed||now-at>=10000};
   });
  }
 }
