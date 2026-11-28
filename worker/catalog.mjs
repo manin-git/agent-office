@@ -15,9 +15,11 @@ function rowStatus(w){
  // Use only authoritative live agent rows to distinguish an open idle terminal.
  const rows=Array.isArray(w.agents)?w.agents:[];
  const live=rows.filter(a=>a&&!a.restoredUnconfirmed&&(a.hasLivePty||a.structuredHostOwned||a.address));
- if(live.some(a=>a.state==='working'))return 'working';
- if(live.some(a=>a.state==='blocked'||a.state==='waiting'))return 'waiting';
- if(s==='active'&&(!rows.length||rows.every(a=>a.state==='done'))&&!w.unverifiableTerminalCount)return 'idle';
+ if(!statuses.has(w.sidebarStatus)){
+  if(live.some(a=>a.state==='working'))return 'working';
+  if(live.some(a=>a.state==='blocked'||a.state==='waiting'))return 'waiting';
+ }
+ if(s==='active'&&w.status!=='working'&&w.status!=='permission'&&(!rows.length||rows.every(a=>a.state==='done'))&&!w.unverifiableTerminalCount)return 'idle';
  if(live.length&&live.every(a=>a.state==='done')&&!w.unverifiableTerminalCount)return 'idle';
  return 'unknown';
 }
