@@ -4,10 +4,12 @@ import {demoAgents,STATUS,STATUS_COLOR} from './state.js';
 import {readHost,watchHost,resolveBindings,autoBindings} from './orca.js';
 const el=id=>document.getElementById(id);
 const embedded=!!globalThis.orca||window.parent!==window;
+let lastRenderKey='';
 let agents=embedded?demoAgents().map(a=>({...a,status:'unknown'})):demoAgents(),selected='director',office,mode=embedded?'unavailable':'demo',rows=[],bindings=Object.create(null),workspaceId=null,watcher,manual=Object.create(null),showTitles=false,bootTimer;
 if(embedded)el('connection').textContent='ORCA · подключение';
 const privacy=document.createElement('label');privacy.style.cssText='display:flex;gap:6px;align-items:center;font-size:11px;margin:8px 0';const toggle=document.createElement('input');toggle.type='checkbox';privacy.append(toggle,document.createTextNode('Показывать названия задач и терминалов (только в этой сессии)'));el('host-note').after(privacy);privacy.hidden=!embedded;toggle.onchange=()=>{showTitles=toggle.checked;if(!showTitles){rows=rows.map(({title,taskTitle,...r})=>r);agents=resolveBindings(rows,bindings);render();}void refresh();};
 function render(){
+ lastRenderKey=JSON.stringify([agents,rows,bindings,selected,mode]);
  el('roster').replaceChildren();
  for(const a of agents){
   const b=document.createElement('button');b.className='agent'+(a.id===selected?' selected':'');b.style.setProperty('--status',STATUS_COLOR[a.status]);b.style.setProperty('--avatar','#'+a.color.toString(16).padStart(6,'0'));
@@ -23,7 +25,7 @@ function render(){
 function select(id){selected=id;render();}
 try{office=new Office(el('viewport'),el('labels'),select,()=>{const target=el('agent-activity');if(target&&office)target.textContent='В офисе: '+office.activity(selected);});}catch(e){el('host-note').textContent='WebGL недоступен: '+(e instanceof Error?e.message:'ошибка');}
 render();
-function applySnapshot(r){if(r.resetBindings||(r.mode==='host'&&workspaceId!==r.workspaceId)){bindings=Object.create(null);manual=Object.create(null);workspaceId=r.workspaceId??null;}mode=r.mode;rows=showTitles?r.rows:r.rows.map(({title,taskTitle,...row})=>row);if(mode==='host')bindings=autoBindings(rows,bindings,manual);agents=resolveBindings(rows,bindings);el('connection').textContent=r.mode==='host'?'ORCA · LIVE · '+rows.length:'OFFLINE · нет данных';el('host-note').textContent=r.mode==='host'?r.note+' Терминалов: '+rows.length+'; показано: '+agents.filter(a=>a.bound).length+'.'+(rows.length>7?' Остальные вне 7 рабочих мест.':'') : r.note;render();}
+function applySnapshot(r){if(r.resetBindings||(r.mode==='host'&&workspaceId!==r.workspaceId)){bindings=Object.create(null);manual=Object.create(null);workspaceId=r.workspaceId??null;}mode=r.mode;rows=showTitles?r.rows:r.rows.map(({title,taskTitle,...row})=>row);if(mode==='host')bindings=autoBindings(rows,bindings,manual);agents=resolveBindings(rows,bindings);el('connection').textContent=r.mode==='host'?'ORCA · LIVE · '+rows.length:'OFFLINE · нет данных';el('host-note').textContent=r.mode==='host'?r.note+' Терминалов: '+rows.length+'; показано: '+agents.filter(a=>a.bound).length+'.'+(rows.length>7?' Остальные вне 7 рабочих мест.':'') : r.note;if(lastRenderKey!==JSON.stringify([agents,rows,bindings,selected,mode]))render();}
 async function refresh(){if(watcher){await watcher.refresh();return;}applySnapshot(await readHost(globalThis.orca?.host,undefined,showTitles));}
 el('demo-toggle').onclick=()=>{if(mode!=='demo')return;agents=agents.map(a=>a.id===selected?{...a,status:a.status==='idle'?'working':'idle'}:a);render();};el('lounge').onclick=()=>office?.focusLounge();el('refresh').onclick=refresh;el('reset').onclick=()=>office?.reset();el('top').onclick=()=>office?.top();el('night').onclick=()=>office?.toggleLight();el('pause').onclick=()=>{const p=office?.togglePause();el('pause').textContent=p?'Продолжить':'Пауза';};
-if(embedded){const boot=()=>{if(watcher||!globalThis.orca?.host)return;clearInterval(bootTimer);watcher=watchHost(globalThis.orca,applySnapshot,{showTitles:()=>showTitles});};bootTimer=setInterval(boot,500);boot();window.addEventListener('pagehide',()=>{clearInterval(bootTimer);watcher?.dispose();},{once:true});}
+if(embedded){el('host-note').textContent='Ожидание подключения Plugin Host API…';const boot=()=>{if(watcher||!globalThis.orca?.host)return;clearInterval(bootTimer);watcher=watchHost(globalThis.orca,applySnapshot,{showTitles:()=>showTitles});};bootTimer=setInterval(boot,500);boot();window.addEventListener('pagehide',()=>{clearInterval(bootTimer);watcher?.dispose();},{once:true});}
