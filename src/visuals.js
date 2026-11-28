@@ -16,9 +16,9 @@ function planter(p,x,z){soft(p,x,.22,z,.68,.42,.68,graphite,.08);for(let i=0;i<8
 function books(p,x,y,z){for(let i=0;i<4;i++)soft(p,x+(i-1.5)*.12,y+.14,z,.095,.28,.23,[linen,amber,graphite,cyan][i],.009);}
 export function furnish(p){
  // Low cutaway partitions preserve visibility in an overhead camera.
- partition(p,-6.5,-4.65,4.8);partition(p,-4.1,-6.45,3.5,Math.PI/2);
+ partition(p,-8.25,-4.65,1.3);partition(p,-4.1,-6.45,3.5,Math.PI/2);
  partition(p,7.45,-5.55,3.3);partition(p,5.75,-7.1,3.0,Math.PI/2);
- sign(p,-6.4,3.1,-8.63,4.9,.42,['MEETING ROOM','01 / COLLABORATION']);
+ sign(p,-6.4,3.1,-8.63,4.9,.42,['DIRECTOR OFFICE','01 / MANAGEMENT']);
  sign(p,7.5,3.15,-8.63,3.4,.55,['SERVER LAB','07 / INFRASTRUCTURE']);
  // A central illuminated aisle with two subtly raised architectural islands.
  for(const x of [-3,3]){soft(p,x,.065,.65,.075,.025,8.0,amber,.008);}
@@ -39,9 +39,6 @@ export function furnish(p){
  for(const x of [3.5,5,6.5]){rod(p,[x,.05,6.23],[x,.55,6.23],.055,steel);soft(p,x,.61,6.23,.52,.12,.52,leather,.07);}
  sign(p,4.7,1.04,6.77,2.2,.36,['COFFEE / LAB','MANIN STUDIO']);
  for(const [x,z] of [[-8.8,4.9],[8.75,4.9],[-3.1,-7.5],[3.2,-7.5]])planter(p,x,z);
- // Table base and accessories; glass has no interaction or collision role.
- for(const x of [-7.8,-5.2])soft(p,x,.39,-6.05,.12,.72,1.15,steel,.02);
- soft(p,-6.5,.88,-6.05,.75,.045,.42,black,.025);soft(p,-6.5,.93,-6.05,.35,.07,.19,cyan,.025);
  // A real 3D illuminated decorative core (not telemetry).
  const core=new T.Group();core.position.set(0,.15,7.05);p.add(core);
  soft(core,0,.08,0,1.85,.16,1.85,graphite,.12);soft(core,0,.2,0,1.68,.08,1.68,amber,.03);
@@ -66,5 +63,8 @@ export function streetCharacter(parent,a){
  const seatedLegs=new T.Group();g.add(seatedLegs);const standingLegs=[];for(const s of [-1,1]){soft(seatedLegs,s*.17,.71,-.22,.24,.22,.48,pants,.06);soft(seatedLegs,s*.17,.42,-.40,.23,.42,.24,pants,.05);soft(seatedLegs,s*.17,.17,-.48,.28,.17,.43,shoe,.06);soft(seatedLegs,s*.17,.09,-.48,.28,.045,.43,black,.02);const leg=new T.Group();leg.position.set(s*.17,.82,0);g.add(leg);soft(leg,0,-.23,0,.23,.46,.25,pants,.06);soft(leg,0,-.62,0,.21,.36,.23,pants,.05);soft(leg,0,-.82,-.09,.28,.17,.43,shoe,.06);soft(leg,0,-.90,-.09,.28,.045,.43,black,.02);leg.visible=false;standingLegs.push(leg);}
  const arms=[];for(const s of [-1,1]){const arm=new T.Group();arm.position.set(s*.335,1.21,0);g.add(arm);soft(arm,0,-.17,0,.21,.36,.23,cloth,.065);soft(arm,0,-.32,-.15,.19,.19,.30,cloth,.05);ball(arm,0,-.32,-.33,.105,skin,[.86,.72,1]);arms.push(arm);}
  const indicator=new T.Mesh(new T.RingGeometry(.49,.55,40),new T.MeshBasicMaterial({color:0x65d6a1,transparent:true,opacity:.8,side:T.DoubleSide}));indicator.rotation.x=-Math.PI/2;indicator.position.y=.075;g.add(indicator);
- const coffee=new T.Group();coffee.position.set(0,-.28,-.39);arms[1].add(coffee);const mug=new T.Mesh(new T.CylinderGeometry(.083,.072,.15,16),linen);coffee.add(mug);const handle=new T.Mesh(new T.TorusGeometry(.05,.012,6,16),linen);handle.position.x=.08;coffee.add(handle);coffee.visible=false;const gamepad=new T.Group();gamepad.position.set(0,.89,-.47);g.add(gamepad);soft(gamepad,0,0,0,.34,.075,.17,linen,.035);soft(gamepad,0,.04,0,.13,.025,.10,black,.01);for(const s of [-1,1])soft(gamepad,s*.12,-.02,.06,.11,.075,.15,linen,.035);gamepad.visible=false;g.traverse(o=>o.userData.agent=a.id);const applyAppearance=look=>{cloth.color.setHex(look.color);cap.color.setHex(look.cap);if(Number.isInteger(look.skin))skin.color.setHex(look.skin);eyewear.visible=!!look.glasses;longHair.visible=!!look.longHair;headwear.visible=look.headwear!=='none';};return {g,arms,body,head,indicator,seatedLegs,standingLegs,coffee,gamepad,applyAppearance};
+ const coffee=new T.Group();coffee.position.set(0,-.28,-.39);arms[1].add(coffee);const mug=new T.Mesh(new T.CylinderGeometry(.083,.072,.15,16),linen);coffee.add(mug);const handle=new T.Mesh(new T.TorusGeometry(.05,.012,6,16),linen);handle.position.x=.08;coffee.add(handle);coffee.visible=false;const gamepad=new T.Group();gamepad.position.set(0,.89,-.47);g.add(gamepad);soft(gamepad,0,0,0,.34,.075,.17,linen,.035);soft(gamepad,0,.04,0,.13,.025,.10,black,.01);for(const s of [-1,1])soft(gamepad,s*.12,-.02,.06,.11,.075,.15,linen,.035);gamepad.visible=false;
+ const phone=new T.Group();phone.position.set(0,-.32,-.39);arms[1].add(phone);soft(phone,0,0,0,.14,.25,.035,black,.015);soft(phone,0,0,-.021,.115,.218,.008,cyan,.006);for(let i=0;i<4;i++)soft(phone,0,.065-i*.04,-.027,.085,.017,.005,i%2?linen:graphite,.002);phone.visible=false;
+ const food=new T.Group();food.position.set(0,-.32,-.38);arms[1].add(food);soft(food,0,0,0,.24,.09,.18,linen,.03);soft(food,0,.06,0,.19,.065,.14,wood,.025);soft(food,0,.105,0,.18,.035,.13,green,.015);soft(food,0,.135,0,.19,.04,.14,linen,.02);food.visible=false;
+ g.traverse(o=>o.userData.agent=a.id);const applyAppearance=look=>{cloth.color.setHex(look.color);cap.color.setHex(look.cap);if(Number.isInteger(look.skin))skin.color.setHex(look.skin);eyewear.visible=!!look.glasses;longHair.visible=!!look.longHair;headwear.visible=look.headwear!=='none';};return {g,arms,body,head,indicator,seatedLegs,standingLegs,coffee,gamepad,phone,food,applyAppearance};
 }
