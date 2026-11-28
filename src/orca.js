@@ -28,10 +28,15 @@ export function resolveBindings(rows,bindings){
 export async function readHost(host=globalThis.orca?.host,signal){
  if(!host||typeof host.call!=='function'||typeof host.has!=='function')return unavailable();
  try{
-  if(!host.has('agents.list'))return unavailable();
-  const result=await host.call('agents.list',{},signal?{signal}:undefined);
+  if(!host.has('agents.list')||!host.has('workspace.readContext'))return unavailable();
+  const options=signal?{signal}:undefined;
+  const before=await host.call('workspace.readContext',{},options);
+  if(typeof before?.workspaceId!=='string'||!before.workspaceId)return unavailable();
+  const result=await host.call('agents.list',{},options);
+  const after=await host.call('workspace.readContext',{},options);
+  if(after?.workspaceId!==before.workspaceId)return {...unavailable(),resetBindings:true};
   const rows=sanitizeRows(result);
-  return {mode:'host',rows,note:'Orca: активная рабочая область. Сопоставь роли с терминалами вручную; неизвестные статусы не считаются свободными.'};
+  return {mode:'host',rows,workspaceId:before.workspaceId,note:'Orca: активная рабочая область. Сопоставь роли с терминалами вручную; неизвестные статусы не считаются свободными.'};
  }catch{return unavailable();}
 }
 // Polling is the fallback, events trigger a fresh authoritative snapshot rather than guessing identity.
