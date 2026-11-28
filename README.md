@@ -1,6 +1,6 @@
 # Manin Studio Agent Office
 
-Open-source interactive 3D office for Orca. Version 0.7.0.
+Open-source interactive 3D office for Orca. Version 0.7.1.
 
 ## Open source & license
 
@@ -53,3 +53,6 @@ Automatically binds unique named role titles, otherwise displays a stable generi
 The live office starts empty. Select up to seven existing Orca bots in the catalog, assign one of eight original 3D appearance presets, change the look at any time, or remove a bot from the office without deleting it in Orca. Duplicate bot IDs and seat assignments are rejected. The plugin's private storage holds only host-qualified bot keys, seat numbers and appearance preset IDs, not task text. No automatic staffing or fixed job titles are used by the live panel. The original TEAM array is retained solely for geometry and legacy unit tests.
 
 **Permission change:** the catalog is not exposed by the sandboxed panel Host API. This version adds an explicitly approved trusted worker, executing only fixed read-only Orca CLI commands (`bot list --json` and `worktree ps --since 24h --json`), without a shell, with bounded output, a timeout and restricted executable resolution. It refuses root on Unix. The panel requests the worker via plugin.request and stores its own settings via storage:own. A trusted worker is not an OS sandbox and runs with the plugin host account's privileges; review the new permission before enabling. No bot creation, task dispatch, messages, shell input, or third-party network integration is implemented. The worker must reach the intended Orca host's CLI. It does not install a CLI or alter server settings. Bot status is derived only from observed unambiguous local worktree agents; paired bots and absent/unconfirmed statuses remain unknown. Host-specific runtime and installation tests are still required.
+
+## v0.7.1 — CLI connection diagnostics
+Use the packaged launcher or platform-specific installed CLI; on Linux never invoke the GNOME `orca` binary. Keep the Orca profile/environment selector and XDG config context. The optional environment override in the connection section is session-only; no credentials are accepted. CLI failure codes and platform are shown without raw stderr, tokens, file paths or prompts. JSON errors returned with nonzero exit codes are decoded. The plugin still requires an accessible runtime and does not modify host configuration.
