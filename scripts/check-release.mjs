@@ -19,6 +19,6 @@ assert.ok(Buffer.byteLength(html)<10*1024*1024);
 assert.ok((await stat(join(root,'licenses/three-LICENSE.txt'))).size>0);
 assert.deepEqual((await readdir(root)).sort(),['LICENSE','dist','licenses','orca-plugin.json','worker']);
 assert.equal(await readFile(join(root,'LICENSE'),'utf8'),await readFile('LICENSE','utf8'));
-assert.deepEqual((await readdir(join(root,'worker'))).sort(),['catalog.mjs','main.mjs']);
-for(const file of ['catalog.mjs','main.mjs'])assert.equal(await readFile(join(root,'worker',file),'utf8'),await readFile(join('worker',file),'utf8'));
+assert.deepEqual((await readdir(join(root,'worker'))).sort(),['catalog.mjs','main.mjs','response.mjs']);
+for(const file of ['catalog.mjs','main.mjs','response.mjs'])assert.equal(await readFile(join(root,'worker',file),'utf8'),await readFile(join('worker',file),'utf8'));
 console.log('Release package checks passed: '+manifest.version);
