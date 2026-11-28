@@ -16,6 +16,20 @@
       ],
       "releases": [
         {
+          "version": "0.7.5",
+          "commit": "d8c4eb851bcb0ee38350263005642a927c77bda3",
+          "contentHash": "6fd211f79a4ba26171ecbe337136c9fe8f8162728e027b86f32bc340e92c5614",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.265",
+          "name": "Manin Studio Agent Office",
+          "license": "MIT",
+          "repository": "https://github.com/manin-git/agent-office",
+          "capabilities": [
+            "storage:own"
+          ],
+          "updatedAt": "2026-11-28T23:32:24.981Z"
+        },
+        {
           "version": "0.7.4",
           "commit": "76ca5cc60a1505e9bea016242eadef2e24f90b55",
           "contentHash": "5a7390b1577feed53fa69dcac0a3de0644147d5018b7bd732486c3f99e3bb04a",
